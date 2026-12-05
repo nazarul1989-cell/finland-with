@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Playfair+Display:ital,wght@1,700;1,900&display=block" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root { --ink:#f4f8ff; --gold:#FFC94A; --navy:#0b1b2b; --ice:#9fe7ff; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+#root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:"Montserrat", "Inter", sans-serif; color:var(--ink); }
+.clip { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+video.clip { will-change:transform; transform-origin:50% 50%; }
+.fx { pointer-events:none; }
+.leak { background:radial-gradient(ellipse 60% 45% at 30% 40%, rgba(255,170,90,0.75), rgba(255,90,60,0.25) 45%, transparent 70%); mix-blend-mode:screen; }
+.grain-top { position:absolute; inset:0; z-index:45; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.38) 100%); }
+
+/* ---------- hook */
+.hook { display:flex; align-items:flex-start; justify-content:center; padding-top:420px; transform-origin:50% 40%; }
+.hk-float { text-align:center; }
+.hk-a { font-weight:900; font-size:190px; letter-spacing:-0.04em; line-height:0.9; text-shadow:0 10px 50px rgba(0,0,0,0.55); }
+.hk-b { font-family:"Playfair Display", serif; font-style:italic; font-weight:900; font-size:230px; line-height:0.95; color:var(--gold); text-shadow:0 10px 50px rgba(0,0,0,0.5); }
+.hk-c { margin-top:40px; display:inline-block; font-weight:900; font-size:66px; letter-spacing:0.02em; background:rgba(8,14,26,0.82); padding:18px 34px; border-radius:16px; transform-origin:0 50%; }
+.hk-c span { color:#ff5a5a; }
+
+/* ---------- title card */
+.titlecard { display:flex; align-items:flex-start; justify-content:center; padding-top:360px; }
+.tc-float { text-align:center; padding:50px 56px 56px; border-radius:40px; max-width:960px; background:linear-gradient(160deg, rgba(10,22,40,0.62), rgba(10,22,40,0.32)); border:2px solid rgba(255,255,255,0.18); backdrop-filter:blur(14px); box-shadow:0 30px 80px rgba(0,0,0,0.35); }
+.tc-kicker { font-weight:800; font-size:40px; letter-spacing:0.32em; color:var(--ice); }
+.tc-big { font-weight:900; font-size:132px; line-height:1; letter-spacing:-0.03em; margin-top:10px; }
+.tc-big em { font-family:"Playfair Display", serif; font-weight:900; color:var(--gold); font-size:190px; }
+.tc-sub { font-weight:800; font-size:56px; margin-top:16px; letter-spacing:0.04em; }
+.tc-sub b { color:var(--gold); }
+.tc-line { height:6px; margin:34px auto 0; width:70%; border-radius:6px; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+/* ---------- section header (floating) */
+.header { display:flex; align-items:flex-start; justify-content:center; padding-top:470px; transform-origin:50% 0; }
+.hd-float { text-align:center; }
+.hd-num { font-family:"Playfair Display", serif; font-style:italic; font-weight:900; font-size:220px; line-height:0.85; text-shadow:0 10px 50px rgba(0,0,0,0.45); }
+.hd-title { margin-top:18px; font-weight:900; font-size:82px; line-height:1.02; letter-spacing:-0.02em; text-shadow:0 6px 30px rgba(0,0,0,0.65), 0 2px 4px rgba(0,0,0,0.5); }
+
+/* ---------- chips */
+.chip { height:auto; display:flex; justify-content:center; }
+.chip span { display:inline-block; font-weight:800; font-size:54px; padding:22px 38px; border-radius:999px; background:rgba(255,255,255,0.94); color:#0b1b2b; box-shadow:0 18px 50px rgba(0,0,0,0.35); }
+.chip span b { color:#d9480f; }
+.chip.warn span { background:#ff4d4d; color:#fff; }
+.chip.warn span b { color:#fff3b0; }
+.chip.ok span { background:#22c38e; color:#fff; }
+.chip.big span { font-weight:900; font-size:70px; white-space:nowrap; padding:28px 48px; border-radius:28px; background:var(--gold); color:#0b1b2b; transform:rotate(-2deg); }
+
+/* ---------- location pin */
+.pin { height:auto; display:flex; align-items:center; justify-content:center; gap:28px; }
+.pin-dot { position:relative; width:44px; height:44px; border-radius:50%; background:#ff4d4d; border:7px solid #fff; box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+.pin-ring { position:absolute; inset:-7px; border-radius:50%; border:5px solid #ff4d4d; }
+.pin-label { display:flex; flex-direction:column; background:rgba(8,14,26,0.78); padding:16px 30px; border-radius:20px; border-left:8px solid #ff4d4d; }
+.pin-label b { font-weight:900; font-size:62px; letter-spacing:0.06em; }
+.pin-label small { font-weight:600; font-size:32px; opacity:0.85; }
+
+/* ---------- particles */
+.snow i { position:absolute; top:0; border-radius:50%; background:#fff; filter:blur(1px); }
+.stars i { position:absolute; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff; }
+.aurora { mix-blend-mode:screen; filter:blur(40px); }
+.aurora b { position:absolute; left:-200px; width:1480px; display:block; }
+
+/* ---------- crowd meter */
+.crowd { height:auto; top:1000px; text-align:center; }
+.cr-label { display:inline-block; font-weight:900; font-size:44px; letter-spacing:0.18em; color:#ffb36b; background:rgba(8,14,26,0.75); padding:12px 28px; border-radius:14px; }
+.cr-row { display:flex; justify-content:center; gap:14px; margin-top:26px; }
+.cr-row i { display:block; width:62px; height:96px; position:relative; }
+.cr-row i::before { content:""; position:absolute; left:15px; top:0; width:32px; height:32px; border-radius:50%; background:#fff; }
+.cr-row i::after { content:""; position:absolute; left:4px; top:38px; width:54px; height:58px; border-radius:26px 26px 8px 8px; background:#fff; }
+.cr-row i:nth-child(n+8)::before, .cr-row i:nth-child(n+8)::after { background:#ff6b5a; }
+
+/* ---------- map */
+.map svg { position:absolute; left:0; top:0; }
+.map path { fill:none; stroke:#7fb8ff; stroke-width:6; stroke-linecap:round; stroke-dasharray:1400; stroke-dashoffset:1400; filter:drop-shadow(0 0 10px rgba(127,184,255,0.8)); }
+.map .hub { fill:#FFC94A; stroke:#fff; stroke-width:6; }
+.map .hub-ring { fill:none; stroke:#FFC94A; stroke-width:5; }
+.plane { position:absolute; left:0; top:0; font-size:96px; color:#fff; text-shadow:0 0 30px rgba(127,184,255,0.9); }
+
+/* ---------- counter */
+.counter { height:auto; top:1090px; text-align:center; }
+.ct-num { font-family:"Playfair Display", serif; font-style:italic; font-weight:900; font-size:260px; line-height:0.9; color:var(--gold); text-shadow:0 12px 50px rgba(0,0,0,0.5); }
+.ct-lab { font-weight:900; font-size:64px; letter-spacing:0.12em; }
+
+/* ---------- experiences list */
+.xlist { list-style:none; height:auto; top:700px; left:110px; width:860px; }
+.xlist li { display:flex; align-items:center; gap:26px; font-weight:900; font-size:62px; margin-bottom:22px; padding:16px 30px; border-radius:22px; background:rgba(8,14,26,0.7); border:2px solid rgba(255,255,255,0.14); backdrop-filter:blur(10px); }
+.xlist .ic { font-size:62px; width:80px; text-align:center; }
+
+/* ---------- outro */
+.question { display:flex; align-items:flex-start; justify-content:center; padding-top:430px; }
+.q-float { text-align:center; position:relative; }
+.q-a { font-weight:900; font-size:96px; white-space:nowrap; line-height:1; letter-spacing:-0.03em; text-shadow:0 8px 40px rgba(0,0,0,0.6); }
+.q-b { font-family:"Playfair Display", serif; font-style:italic; font-weight:900; font-size:120px; margin-top:12px; text-shadow:0 8px 40px rgba(0,0,0,0.5); }
+.q-b b { color:var(--gold); }
+.stamp { display:inline-block; margin-top:70px; font-weight:900; font-size:78px; color:#22e39b; border:9px solid #22e39b; padding:14px 34px; border-radius:20px; background:rgba(5,25,18,0.6); box-shadow:0 0 40px rgba(34,227,155,0.45); }
+.endcard { display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 50%, rgba(5,12,25,0.55), rgba(5,12,25,0.9)); }
+.ec-float { text-align:center; }
+.ec-a { font-family:"Playfair Display", serif; font-style:italic; font-weight:900; font-size:120px; color:var(--gold); }
+.ec-b { margin-top:26px; font-weight:800; font-size:46px; letter-spacing:0.14em; }
+
+/* ---------- captions */
+.cap { height:auto; top:1440px; display:flex; justify-content:center; padding:0 70px; }
+.cap p { text-align:center; font-weight:900; font-size:74px; line-height:1.12; letter-spacing:-0.01em; text-transform:uppercase;
+  text-shadow:0 0 2px #000, 0 4px 0 rgba(0,0,0,0.55), 0 8px 30px rgba(0,0,0,0.75); }
+.cap p { display:flex; flex-wrap:wrap; justify-content:center; column-gap:24px; }
+.cap span { display:inline-block; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="90.5" data-width="1080" data-height="1920" data-fps="30">
+<video id="v1" class="clip media" data-start="0.0" data-duration="1.0" data-media-start="8.2" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v2" class="clip media" data-start="1.0" data-duration="1.0" data-media-start="19.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v3" class="clip media" data-start="2.0" data-duration="1.36" data-media-start="1.0" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl4" class="clip fx" data-start="-0.05" data-duration="0.6" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl5" class="clip fx" data-start="0.95" data-duration="0.35" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl6" class="clip fx" data-start="1.95" data-duration="0.35" style="background:#fff;opacity:0;z-index:40"></div>
+<audio id="s7" data-start="0.02" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.7"></audio>
+<audio id="s8" data-start="0.92" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.5"></audio>
+<audio id="s9" data-start="1.92" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.5"></audio>
+<audio id="s10" data-start="1.8" data-duration="1.6" src="assets/sfx/riser.wav" data-volume="0.4"></audio>
+<div id="hook" class="clip hook" data-start="0" data-duration="3.34" style="z-index:30">
+ <div class="hk-float"><div class="hk-a">FINLAND</div><div class="hk-b">2026</div>
+ <div class="hk-c"><span>TAK SAMA</span> MACAM DULU</div></div></div>
+<video id="v11" class="clip media" data-start="3.34" data-duration="6.34" data-media-start="0.5" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl12" class="clip fx" data-start="3.29" data-duration="0.5" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="lk13" class="clip leak" data-start="3.4" data-duration="1.4" style="z-index:39"></div>
+<audio id="s14" data-start="3.34" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.55"></audio>
+<audio id="s15" data-start="3.5" data-duration="2.6" src="assets/sfx/shimmer.wav" data-volume="0.3"></audio>
+<div id="title" class="clip titlecard" data-start="3.6" data-duration="5.9" style="z-index:30">
+ <div class="tc-float"><div class="tc-kicker">PERBEZAAN</div><div class="tc-big"><em>5</em> PERKARA</div>
+ <div class="tc-sub">FINLAND <b>2026</b> vs DULU</div><div class="tc-line"></div></div></div>
+<video id="v16" class="clip media" data-start="9.66" data-duration="1.18" data-media-start="0.2" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v17" class="clip media" data-start="10.84" data-duration="3.36" data-media-start="6.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v18" class="clip media" data-start="14.2" data-duration="3.66" data-media-start="0.0" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v19" class="clip media" data-start="17.86" data-duration="6.38" data-media-start="5.5" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl20" class="clip fx" data-start="9.61" data-duration="0.44999999999999996" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl21" class="clip fx" data-start="10.79" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl22" class="clip fx" data-start="14.149999999999999" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl23" class="clip fx" data-start="17.81" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<audio id="s24" data-start="10.8" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<audio id="s25" data-start="14.15" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<audio id="s26" data-start="17.8" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<div id="hd27" class="clip header" data-start="9.66" data-duration="14.44" style="z-index:30">
+  <div class="hd-float"><div class="hd-num" style="color:#9fe7ff">01</div>
+  <div class="hd-title">SALJI TAK SAMA<br>MACAM DULU</div></div></div>
+<audio id="s28" data-start="9.66" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.45"></audio>
+<audio id="s29" data-start="9.31" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<div id="sn30" class="clip snow" data-start="9.66" data-duration="1.24" style="z-index:20"><i style="left:129px;width:9.0px;height:9.0px;opacity:0.67"></i><i style="left:241px;width:10.0px;height:10.0px;opacity:0.71"></i><i style="left:789px;width:11.7px;height:11.7px;opacity:0.77"></i><i style="left:663px;width:5.1px;height:5.1px;opacity:0.53"></i><i style="left:740px;width:10.8px;height:10.8px;opacity:0.74"></i><i style="left:1004px;width:12.1px;height:12.1px;opacity:0.78"></i><i style="left:368px;width:9.6px;height:9.6px;opacity:0.69"></i><i style="left:760px;width:9.8px;height:9.8px;opacity:0.70"></i><i style="left:456px;width:8.0px;height:8.0px;opacity:0.64"></i><i style="left:547px;width:11.5px;height:11.5px;opacity:0.76"></i><i style="left:279px;width:8.2px;height:8.2px;opacity:0.64"></i><i style="left:27px;width:6.2px;height:6.2px;opacity:0.57"></i><i style="left:958px;width:5.0px;height:5.0px;opacity:0.53"></i><i style="left:247px;width:12.9px;height:12.9px;opacity:0.81"></i><i style="left:1004px;width:13.9px;height:13.9px;opacity:0.85"></i><i style="left:332px;width:12.0px;height:12.0px;opacity:0.78"></i><i style="left:468px;width:6.9px;height:6.9px;opacity:0.60"></i><i style="left:645px;width:8.6px;height:8.6px;opacity:0.66"></i><i style="left:281px;width:8.9px;height:8.9px;opacity:0.67"></i><i style="left:602px;width:13.1px;height:13.1px;opacity:0.82"></i><i style="left:106px;width:10.9px;height:10.9px;opacity:0.74"></i><i style="left:1042px;width:13.7px;height:13.7px;opacity:0.84"></i><i style="left:288px;width:9.0px;height:9.0px;opacity:0.67"></i><i style="left:485px;width:4.1px;height:4.1px;opacity:0.50"></i><i style="left:90px;width:11.9px;height:11.9px;opacity:0.78"></i><i style="left:1033px;width:10.7px;height:10.7px;opacity:0.73"></i><i style="left:630px;width:11.7px;height:11.7px;opacity:0.77"></i><i style="left:146px;width:6.2px;height:6.2px;opacity:0.57"></i><i style="left:545px;width:4.8px;height:4.8px;opacity:0.52"></i><i style="left:988px;width:7.1px;height:7.1px;opacity:0.60"></i><i style="left:212px;width:4.1px;height:4.1px;opacity:0.50"></i><i style="left:375px;width:7.5px;height:7.5px;opacity:0.62"></i><i style="left:354px;width:7.0px;height:7.0px;opacity:0.60"></i><i style="left:617px;width:12.0px;height:12.0px;opacity:0.78"></i><i style="left:363px;width:10.0px;height:10.0px;opacity:0.71"></i><i style="left:211px;width:13.2px;height:13.2px;opacity:0.82"></i><i style="left:488px;width:11.5px;height:11.5px;opacity:0.76"></i><i style="left:139px;width:9.3px;height:9.3px;opacity:0.68"></i><i style="left:173px;width:12.4px;height:12.4px;opacity:0.79"></i><i style="left:85px;width:7.0px;height:7.0px;opacity:0.60"></i><i style="left:843px;width:8.2px;height:8.2px;opacity:0.64"></i><i style="left:130px;width:12.0px;height:12.0px;opacity:0.78"></i><i style="left:250px;width:13.5px;height:13.5px;opacity:0.83"></i><i style="left:846px;width:12.5px;height:12.5px;opacity:0.80"></i><i style="left:169px;width:9.6px;height:9.6px;opacity:0.69"></i><i style="left:773px;width:9.6px;height:9.6px;opacity:0.69"></i><i style="left:290px;width:9.6px;height:9.6px;opacity:0.69"></i><i style="left:185px;width:10.8px;height:10.8px;opacity:0.74"></i><i style="left:680px;width:9.1px;height:9.1px;opacity:0.67"></i><i style="left:340px;width:6.6px;height:6.6px;opacity:0.59"></i><i style="left:839px;width:8.1px;height:8.1px;opacity:0.64"></i><i style="left:133px;width:10.9px;height:10.9px;opacity:0.74"></i><i style="left:842px;width:10.1px;height:10.1px;opacity:0.71"></i><i style="left:341px;width:6.2px;height:6.2px;opacity:0.57"></i><i style="left:741px;width:12.6px;height:12.6px;opacity:0.80"></i><i style="left:1023px;width:7.6px;height:7.6px;opacity:0.62"></i><i style="left:751px;width:6.9px;height:6.9px;opacity:0.60"></i><i style="left:829px;width:7.2px;height:7.2px;opacity:0.61"></i><i style="left:606px;width:11.2px;height:11.2px;opacity:0.75"></i><i style="left:136px;width:7.5px;height:7.5px;opacity:0.62"></i><i style="left:624px;width:7.6px;height:7.6px;opacity:0.62"></i><i style="left:237px;width:5.3px;height:5.3px;opacity:0.54"></i><i style="left:738px;width:8.0px;height:8.0px;opacity:0.63"></i><i style="left:299px;width:8.8px;height:8.8px;opacity:0.66"></i><i style="left:641px;width:12.4px;height:12.4px;opacity:0.79"></i><i style="left:555px;width:6.7px;height:6.7px;opacity:0.59"></i><i style="left:710px;width:4.1px;height:4.1px;opacity:0.50"></i><i style="left:733px;width:12.6px;height:12.6px;opacity:0.80"></i><i style="left:1054px;width:13.5px;height:13.5px;opacity:0.83"></i><i style="left:217px;width:7.6px;height:7.6px;opacity:0.62"></i></div>
+<div id="sn31" class="clip snow" data-start="14.2" data-duration="10.0" style="z-index:20"><i style="left:852px;width:9.8px;height:9.8px;opacity:0.70"></i><i style="left:965px;width:13.5px;height:13.5px;opacity:0.83"></i><i style="left:859px;width:10.4px;height:10.4px;opacity:0.72"></i><i style="left:149px;width:11.4px;height:11.4px;opacity:0.76"></i><i style="left:917px;width:9.8px;height:9.8px;opacity:0.70"></i><i style="left:1040px;width:9.2px;height:9.2px;opacity:0.68"></i><i style="left:92px;width:11.3px;height:11.3px;opacity:0.75"></i><i style="left:640px;width:11.9px;height:11.9px;opacity:0.77"></i><i style="left:386px;width:13.7px;height:13.7px;opacity:0.84"></i><i style="left:654px;width:8.8px;height:8.8px;opacity:0.66"></i><i style="left:1057px;width:14.0px;height:14.0px;opacity:0.85"></i><i style="left:582px;width:5.6px;height:5.6px;opacity:0.55"></i><i style="left:695px;width:4.0px;height:4.0px;opacity:0.49"></i><i style="left:167px;width:10.1px;height:10.1px;opacity:0.71"></i><i style="left:944px;width:11.3px;height:11.3px;opacity:0.75"></i><i style="left:376px;width:13.1px;height:13.1px;opacity:0.82"></i><i style="left:738px;width:8.6px;height:8.6px;opacity:0.66"></i><i style="left:95px;width:8.9px;height:8.9px;opacity:0.67"></i><i style="left:351px;width:9.1px;height:9.1px;opacity:0.67"></i><i style="left:926px;width:8.0px;height:8.0px;opacity:0.64"></i><i style="left:744px;width:7.5px;height:7.5px;opacity:0.62"></i><i style="left:412px;width:5.5px;height:5.5px;opacity:0.55"></i><i style="left:289px;width:12.4px;height:12.4px;opacity:0.79"></i><i style="left:157px;width:10.3px;height:10.3px;opacity:0.72"></i><i style="left:133px;width:6.9px;height:6.9px;opacity:0.60"></i><i style="left:774px;width:10.7px;height:10.7px;opacity:0.73"></i><i style="left:981px;width:12.5px;height:12.5px;opacity:0.80"></i><i style="left:227px;width:7.5px;height:7.5px;opacity:0.62"></i><i style="left:11px;width:9.6px;height:9.6px;opacity:0.69"></i><i style="left:448px;width:11.8px;height:11.8px;opacity:0.77"></i><i style="left:40px;width:6.2px;height:6.2px;opacity:0.57"></i><i style="left:19px;width:6.1px;height:6.1px;opacity:0.57"></i><i style="left:85px;width:10.9px;height:10.9px;opacity:0.74"></i><i style="left:356px;width:6.2px;height:6.2px;opacity:0.57"></i><i style="left:334px;width:9.7px;height:9.7px;opacity:0.70"></i><i style="left:117px;width:6.7px;height:6.7px;opacity:0.59"></i><i style="left:1068px;width:13.9px;height:13.9px;opacity:0.85"></i><i style="left:375px;width:10.1px;height:10.1px;opacity:0.71"></i><i style="left:40px;width:8.9px;height:8.9px;opacity:0.67"></i><i style="left:815px;width:6.0px;height:6.0px;opacity:0.56"></i><i style="left:236px;width:4.5px;height:4.5px;opacity:0.51"></i><i style="left:714px;width:10.8px;height:10.8px;opacity:0.74"></i><i style="left:98px;width:9.1px;height:9.1px;opacity:0.67"></i><i style="left:367px;width:5.8px;height:5.8px;opacity:0.56"></i><i style="left:278px;width:13.5px;height:13.5px;opacity:0.83"></i><i style="left:115px;width:10.1px;height:10.1px;opacity:0.71"></i><i style="left:549px;width:9.3px;height:9.3px;opacity:0.68"></i><i style="left:944px;width:8.9px;height:8.9px;opacity:0.67"></i><i style="left:1077px;width:7.9px;height:7.9px;opacity:0.63"></i><i style="left:595px;width:13.8px;height:13.8px;opacity:0.84"></i><i style="left:710px;width:4.6px;height:4.6px;opacity:0.51"></i><i style="left:1016px;width:5.8px;height:5.8px;opacity:0.56"></i><i style="left:494px;width:5.9px;height:5.9px;opacity:0.56"></i><i style="left:693px;width:8.9px;height:8.9px;opacity:0.67"></i><i style="left:393px;width:9.4px;height:9.4px;opacity:0.69"></i><i style="left:350px;width:11.1px;height:11.1px;opacity:0.75"></i><i style="left:633px;width:11.0px;height:11.0px;opacity:0.74"></i><i style="left:177px;width:5.9px;height:5.9px;opacity:0.56"></i><i style="left:900px;width:5.7px;height:5.7px;opacity:0.55"></i><i style="left:171px;width:13.9px;height:13.9px;opacity:0.85"></i><i style="left:761px;width:13.7px;height:13.7px;opacity:0.84"></i><i style="left:655px;width:4.9px;height:4.9px;opacity:0.53"></i><i style="left:85px;width:11.1px;height:11.1px;opacity:0.75"></i><i style="left:692px;width:5.9px;height:5.9px;opacity:0.56"></i><i style="left:1049px;width:10.5px;height:10.5px;opacity:0.72"></i><i style="left:394px;width:4.1px;height:4.1px;opacity:0.50"></i><i style="left:527px;width:5.4px;height:5.4px;opacity:0.54"></i><i style="left:492px;width:10.1px;height:10.1px;opacity:0.71"></i><i style="left:352px;width:6.5px;height:6.5px;opacity:0.58"></i><i style="left:892px;width:9.3px;height:9.3px;opacity:0.68"></i></div>
+<div id="c32" class="clip chip" data-start="11.2" data-duration="2.9" style="top:1000px;z-index:31"><span>☀️ Bukan semua tempat <b>putih</b></span></div>
+<audio id="s33" data-start="11.2" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="c34" class="clip chip warn" data-start="16.15" data-duration="3.65" style="top:1000px;z-index:31"><span>🌡️ CLIMATE CHANGE</span></div>
+<audio id="s35" data-start="16.15" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="pin36" class="clip pin" data-start="21.3" data-duration="2.7" style="top:980px;z-index:31">
+  <div class="pin-dot"><div class="pin-ring"></div></div><div class="pin-label"><b>ROVANIEMI</b><small>Lapland · Finland</small></div></div>
+<audio id="s37" data-start="21.3" data-duration="1.6" src="assets/sfx/ding.wav" data-volume="0.35"></audio>
+<video id="v38" class="clip media" data-start="24.22" data-duration="10.6" data-media-start="0.0" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: -1.25, &quot;contrast&quot;: 0.25, &quot;highlights&quot;: -0.4, &quot;shadows&quot;: -0.1, &quot;blacks&quot;: -0.2, &quot;temperature&quot;: -0.55, &quot;tint&quot;: 0.05, &quot;saturation&quot;: -0.3}, &quot;details&quot;: {&quot;vignette&quot;: 0.5, &quot;grain&quot;: 0.14}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="st39" class="clip stars" data-start="24.22" data-duration="10.58" style="z-index:5"><i style="left:40px;top:623px;width:2.2px;height:2.2px"></i><i style="left:417px;top:682px;width:3.7px;height:3.7px"></i><i style="left:24px;top:948px;width:2.4px;height:2.4px"></i><i style="left:578px;top:269px;width:4.9px;height:4.9px"></i><i style="left:650px;top:126px;width:4.9px;height:4.9px"></i><i style="left:332px;top:497px;width:3.0px;height:3.0px"></i><i style="left:432px;top:543px;width:4.5px;height:4.5px"></i><i style="left:643px;top:463px;width:4.3px;height:4.3px"></i><i style="left:521px;top:17px;width:4.8px;height:4.8px"></i><i style="left:503px;top:148px;width:2.7px;height:2.7px"></i><i style="left:466px;top:776px;width:2.1px;height:2.1px"></i><i style="left:1029px;top:129px;width:3.1px;height:3.1px"></i><i style="left:184px;top:428px;width:2.3px;height:2.3px"></i><i style="left:433px;top:6px;width:2.6px;height:2.6px"></i><i style="left:567px;top:963px;width:2.3px;height:2.3px"></i><i style="left:236px;top:889px;width:4.4px;height:4.4px"></i><i style="left:594px;top:38px;width:4.9px;height:4.9px"></i><i style="left:908px;top:544px;width:4.8px;height:4.8px"></i><i style="left:1045px;top:687px;width:4.9px;height:4.9px"></i><i style="left:704px;top:295px;width:2.0px;height:2.0px"></i><i style="left:999px;top:75px;width:4.1px;height:4.1px"></i><i style="left:558px;top:570px;width:3.5px;height:3.5px"></i><i style="left:580px;top:490px;width:2.7px;height:2.7px"></i><i style="left:97px;top:713px;width:2.5px;height:2.5px"></i><i style="left:545px;top:356px;width:2.8px;height:2.8px"></i><i style="left:100px;top:364px;width:4.2px;height:4.2px"></i><i style="left:932px;top:823px;width:4.5px;height:4.5px"></i><i style="left:742px;top:340px;width:3.5px;height:3.5px"></i><i style="left:410px;top:1020px;width:3.5px;height:3.5px"></i><i style="left:553px;top:376px;width:4.2px;height:4.2px"></i><i style="left:257px;top:398px;width:2.7px;height:2.7px"></i><i style="left:735px;top:598px;width:2.9px;height:2.9px"></i><i style="left:370px;top:777px;width:4.1px;height:4.1px"></i><i style="left:509px;top:995px;width:3.8px;height:3.8px"></i><i style="left:122px;top:134px;width:3.8px;height:3.8px"></i><i style="left:272px;top:469px;width:2.9px;height:2.9px"></i><i style="left:5px;top:620px;width:2.3px;height:2.3px"></i><i style="left:74px;top:407px;width:2.8px;height:2.8px"></i><i style="left:897px;top:265px;width:4.2px;height:4.2px"></i><i style="left:338px;top:178px;width:3.8px;height:3.8px"></i><i style="left:755px;top:752px;width:4.3px;height:4.3px"></i><i style="left:718px;top:175px;width:2.3px;height:2.3px"></i><i style="left:696px;top:417px;width:3.8px;height:3.8px"></i><i style="left:1048px;top:732px;width:3.0px;height:3.0px"></i><i style="left:549px;top:40px;width:3.9px;height:3.9px"></i><i style="left:465px;top:613px;width:3.3px;height:3.3px"></i><i style="left:64px;top:324px;width:2.1px;height:2.1px"></i><i style="left:322px;top:437px;width:5.0px;height:5.0px"></i><i style="left:896px;top:999px;width:2.9px;height:2.9px"></i><i style="left:547px;top:878px;width:3.1px;height:3.1px"></i><i style="left:455px;top:453px;width:3.9px;height:3.9px"></i><i style="left:864px;top:591px;width:3.1px;height:3.1px"></i><i style="left:31px;top:249px;width:2.5px;height:2.5px"></i><i style="left:879px;top:460px;width:2.6px;height:2.6px"></i><i style="left:110px;top:230px;width:2.4px;height:2.4px"></i><i style="left:1073px;top:661px;width:3.2px;height:3.2px"></i><i style="left:104px;top:70px;width:3.0px;height:3.0px"></i><i style="left:108px;top:111px;width:4.5px;height:4.5px"></i><i style="left:525px;top:628px;width:2.4px;height:2.4px"></i><i style="left:504px;top:903px;width:2.3px;height:2.3px"></i></div>
+<div id="au40" class="clip aurora" data-start="24.3" data-duration="10.5" style="z-index:6"><b style="top:120px;height:260px;background:radial-gradient(ellipse at center,#3dffb0 0%,transparent 70%);transform:rotate(-8deg)"></b><b style="top:330px;height:360px;background:radial-gradient(ellipse at center,#29d3ff 0%,transparent 70%);transform:rotate(6deg)"></b><b style="top:520px;height:300px;background:radial-gradient(ellipse at center,#b26bff 0%,transparent 70%);transform:rotate(-4deg)"></b><b style="top:220px;height:520px;background:radial-gradient(ellipse at center,#5cffc8 0%,transparent 70%);transform:rotate(10deg)"></b></div>
+<div id="ov41" class="clip" data-start="24.22" data-duration="10.58" style="background:linear-gradient(180deg,rgba(4,10,30,0.55) 0%,rgba(4,10,30,0) 55%);z-index:4"></div>
+<div id="fl42" class="clip fx" data-start="24.169999999999998" data-duration="0.5" style="background:#7affd0;opacity:0;z-index:40"></div>
+<audio id="s43" data-start="24.3" data-duration="2.6" src="assets/sfx/shimmer.wav" data-volume="0.45"></audio>
+<audio id="s44" data-start="26.5" data-duration="2.6" src="assets/sfx/shimmer.wav" data-volume="0.3"></audio>
+<div id="hd45" class="clip header" data-start="24.22" data-duration="10.48" style="z-index:30">
+  <div class="hd-float"><div class="hd-num" style="color:#5cffc8">02</div>
+  <div class="hd-title">NORTHERN LIGHTS<br>MASIH ADA</div></div></div>
+<audio id="s46" data-start="24.22" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.45"></audio>
+<audio id="s47" data-start="23.87" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<div id="c48" class="clip chip ok" data-start="26.6" data-duration="1.4" style="top:1000px;z-index:31"><span>✅ Aurora masih ada!</span></div>
+<audio id="s49" data-start="26.6" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="c50" class="clip chip" data-start="28.4" data-duration="2.7" style="top:1000px;z-index:31"><span>🌌 Fenomena <b>alam</b></span></div>
+<audio id="s51" data-start="28.4" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="c52" class="clip chip warn" data-start="31.3" data-duration="3.3" style="top:1000px;z-index:31"><span>💳 Bayar ≠ <b>dijamin</b> nampak</span></div>
+<audio id="s53" data-start="31.3" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<video id="v54" class="clip media" data-start="34.8" data-duration="4.9" data-media-start="12.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v55" class="clip media" data-start="39.7" data-duration="5.66" data-media-start="7.6" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl56" class="clip fx" data-start="34.75" data-duration="0.44999999999999996" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl57" class="clip fx" data-start="39.650000000000006" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<audio id="s58" data-start="39.65" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<div id="hd59" class="clip header" data-start="34.8" data-duration="10.4" style="z-index:30">
+  <div class="hd-float"><div class="hd-num" style="color:#ffb36b">03</div>
+  <div class="hd-title">PELANCONG<br>SEMAKIN RAMAI</div></div></div>
+<audio id="s60" data-start="34.8" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.45"></audio>
+<audio id="s61" data-start="34.45" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<div id="crowd" class="clip crowd" data-start="36.1" data-duration="3.5" style="z-index:31"><div class="cr-label">CONCERN UTAMA</div><div class="cr-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<audio id="s62" data-start="36.4" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s63" data-start="36.54" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s64" data-start="36.68" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s65" data-start="36.82" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s66" data-start="36.96" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s67" data-start="37.1" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s68" data-start="37.24" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s69" data-start="37.38" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s70" data-start="37.52" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s71" data-start="37.66" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s72" data-start="37.8" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<audio id="s73" data-start="37.94" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.35"></audio>
+<div id="pin74" class="clip pin" data-start="39.75" data-duration="3.45" style="top:980px;z-index:31">
+  <div class="pin-dot"><div class="pin-ring"></div></div><div class="pin-label"><b>ROVANIEMI</b><small>Rebutan pelancong dunia</small></div></div>
+<audio id="s75" data-start="39.75" data-duration="1.6" src="assets/sfx/ding.wav" data-volume="0.35"></audio>
+<div id="c76" class="clip chip warn" data-start="43.3" data-duration="1.9" style="top:1000px;z-index:31"><span>🎄 Paling sesak: <b>CHRISTMAS</b></span></div>
+<audio id="s77" data-start="43.3" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<video id="v78" class="clip media" data-start="45.34" data-duration="11.44" data-media-start="20.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: -0.4, &quot;contrast&quot;: 0.1, &quot;highlights&quot;: -0.5, &quot;temperature&quot;: -0.2, &quot;saturation&quot;: -0.35}, &quot;details&quot;: {&quot;vignette&quot;: 0.45, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="ov79" class="clip" data-start="45.34" data-duration="11.42" style="background:radial-gradient(ellipse at 50% 60%,rgba(10,30,60,0.35),rgba(3,8,20,0.85));z-index:4"></div>
+<div id="fl80" class="clip fx" data-start="45.290000000000006" data-duration="0.44999999999999996" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="hd81" class="clip header" data-start="45.34" data-duration="11.26" style="z-index:30">
+  <div class="hd-float"><div class="hd-num" style="color:#7fb8ff">04</div>
+  <div class="hd-title">PILIHAN PENERBANGAN<br>SEMAKIN BANYAK</div></div></div>
+<audio id="s82" data-start="45.34" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.45"></audio>
+<audio id="s83" data-start="44.99" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<div id="map" class="clip map" data-start="45.6" data-duration="11.1" style="z-index:12">
+<svg width="1080" height="1920" viewBox="0 0 1080 1920"><g class="routes"><path id="rt0" d="M-80,1500 Q60,720 560,980" /><path id="rt1" d="M60,1180 Q130,720 560,980" /><path id="rt2" d="M1140,1240 Q1030,720 560,980" /><path id="rt3" d="M1000,1560 Q960,720 560,980" /><path id="rt4" d="M180,1720 Q190,720 560,980" /><path id="rt5" d="M900,1780 Q910,720 560,980" /></g>
+<circle cx="560" cy="980" r="16" class="hub"/><circle cx="560" cy="980" r="16" class="hub-ring"/></svg>
+<div class="plane" id="plane">✈</div></div>
+<audio id="s84" data-start="46.1" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<audio id="s85" data-start="46.65" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<audio id="s86" data-start="47.2" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<audio id="s87" data-start="47.75" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<audio id="s88" data-start="48.3" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<audio id="s89" data-start="48.85" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.18"></audio>
+<div id="c90" class="clip chip" data-start="47.5" data-duration="2.1" style="top:1240px;z-index:31"><span>MUSIM <b>2026/27</b></span></div>
+<audio id="s91" data-start="47.5" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="count" class="clip counter" data-start="49.7" data-duration="3.2" style="z-index:31"><div class="ct-num"><span id="ctv">31</span></div><div class="ct-lab">LALUAN BARU</div></div>
+<audio id="s92" data-start="49.75" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s93" data-start="49.86" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s94" data-start="49.97" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s95" data-start="50.08" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s96" data-start="50.19" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s97" data-start="50.3" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s98" data-start="50.41" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s99" data-start="50.52" data-duration="0.05" src="assets/sfx/tick.wav" data-volume="0.3"></audio>
+<audio id="s100" data-start="50.75" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.3"></audio>
+<div id="pin101" class="clip pin" data-start="55.4" data-duration="1.2" style="top:1040px;z-index:31">
+  <div class="pin-dot"><div class="pin-ring"></div></div><div class="pin-label"><b>LAPLAND</b><small>Lebih mudah untuk sampai</small></div></div>
+<audio id="s102" data-start="55.4" data-duration="1.6" src="assets/sfx/ding.wav" data-volume="0.35"></audio>
+<video id="v103" class="clip media" data-start="56.76" data-duration="7.14" data-media-start="6.0" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v104" class="clip media" data-start="63.9" data-duration="6.4" data-media-start="2.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl105" class="clip fx" data-start="56.71" data-duration="0.44999999999999996" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl106" class="clip fx" data-start="63.85" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<audio id="s107" data-start="63.85" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<div id="hd108" class="clip header" data-start="56.76" data-duration="13.34" style="z-index:30">
+  <div class="hd-float"><div class="hd-num" style="color:#FFC94A">05</div>
+  <div class="hd-title">PENGALAMAN WINTER<br>TETAP LUAR BIASA</div></div></div>
+<audio id="s109" data-start="56.76" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.45"></audio>
+<audio id="s110" data-start="56.41" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<ul id="list" class="clip xlist" data-start="58.9" data-duration="7.0" style="z-index:31"><li><span class="ic">🐺</span>Husky Safari</li><li><span class="ic">🦌</span>Reindeer Sledge</li><li><span class="ic">🛷</span>Snowmobile</li><li><span class="ic">✨</span>Glass Igloo</li><li><span class="ic">🎅</span>Santa Village</li></ul>
+<audio id="s111" data-start="59.04" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.55"></audio>
+<audio id="s112" data-start="60.4" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.55"></audio>
+<audio id="s113" data-start="61.84" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.55"></audio>
+<audio id="s114" data-start="62.76" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.55"></audio>
+<audio id="s115" data-start="63.34" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.55"></audio>
+<div id="c116" class="clip chip big" data-start="66.1" data-duration="3.8" style="top:980px;z-index:31"><span>RUGI KALAU TAK PERGI!</span></div>
+<audio id="s117" data-start="66.1" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<audio id="s118" data-start="66.1" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.4"></audio>
+<video id="v119" class="clip media" data-start="70.28" data-duration="10.22" data-media-start="14.0" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v120" class="clip media" data-start="80.5" data-duration="5.76" data-media-start="2.5" src="assets/lapland_husky.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.12, &quot;contrast&quot;: 0.16, &quot;highlights&quot;: -0.2, &quot;shadows&quot;: 0.15, &quot;whites&quot;: 0.18, &quot;blacks&quot;: -0.12, &quot;temperature&quot;: -0.06, &quot;vibrance&quot;: 0.18}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 215, &quot;amount&quot;: 0.14}}, &quot;details&quot;: {&quot;vignette&quot;: 0.26, &quot;grain&quot;: 0.1}}" style="left:-1167px;top:0;width:3413px;height:1920px;object-fit:cover;z-index:1"></video>
+<video id="v121" class="clip media" data-start="86.26" data-duration="4.24" data-media-start="23.5" src="assets/helsinki_slow.mp4" muted playsinline data-color-grading="{&quot;adjust&quot;: {&quot;exposure&quot;: 0.04, &quot;contrast&quot;: 0.2, &quot;highlights&quot;: -0.55, &quot;shadows&quot;: 0.5, &quot;whites&quot;: -0.08, &quot;blacks&quot;: -0.14, &quot;temperature&quot;: 0.06, &quot;tint&quot;: -0.02, &quot;vibrance&quot;: 0.25, &quot;saturation&quot;: -0.08}, &quot;wheels&quot;: {&quot;shadows&quot;: {&quot;hue&quot;: 200, &quot;amount&quot;: 0.16}, &quot;highlights&quot;: {&quot;hue&quot;: 35, &quot;amount&quot;: 0.12}}, &quot;details&quot;: {&quot;vignette&quot;: 0.3, &quot;grain&quot;: 0.1}}" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;z-index:1"></video>
+<div id="fl122" class="clip fx" data-start="70.23" data-duration="0.5" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="lk123" class="clip leak" data-start="70.3" data-duration="1.5" style="z-index:39"></div>
+<div id="fl124" class="clip fx" data-start="80.45" data-duration="0.30000000000000004" style="background:#fff;opacity:0;z-index:40"></div>
+<div id="fl125" class="clip fx" data-start="86.21000000000001" data-duration="0.35" style="background:#fff;opacity:0;z-index:40"></div>
+<audio id="s126" data-start="69.0" data-duration="1.6" src="assets/sfx/riser.wav" data-volume="0.35"></audio>
+<audio id="s127" data-start="80.45" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<audio id="s128" data-start="86.2" data-duration="0.35" src="assets/sfx/swipe.wav" data-volume="0.4"></audio>
+<div id="q" class="clip question" data-start="70.36" data-duration="9.9" style="z-index:30">
+ <div class="q-float"><div class="q-a">BERBALOI LAGI KE?</div><div class="q-b">FINLAND <b>2026</b></div>
+ <div id="stamp" class="stamp">MASIH BERBALOI ✓</div></div></div>
+<audio id="s129" data-start="70.1" data-duration="0.9" src="assets/sfx/whoosh.wav" data-volume="0.35"></audio>
+<audio id="s130" data-start="74.62" data-duration="1.8" src="assets/sfx/impact.wav" data-volume="0.65"></audio>
+<div id="c131" class="clip chip" data-start="80.6" data-duration="2.4" style="top:980px;z-index:31"><span>❄️ Rasai winter sebenar <b>sekarang</b></span></div>
+<audio id="s132" data-start="80.6" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="c133" class="clip chip warn" data-start="83.05" data-duration="3.15" style="top:980px;z-index:31"><span>⚠️ Sebelum <b>FULLY BOOKED</b></span></div>
+<audio id="s134" data-start="83.05" data-duration="0.16" src="assets/sfx/pop.wav" data-volume="0.5"></audio>
+<div id="c135" class="clip chip" data-start="85.85" data-duration="2.45" style="top:1130px;z-index:31"><span>👥 Terlalu crowded</span></div>
+<div id="endc" class="clip endcard" data-start="88.35" data-duration="2.15" style="z-index:35">
+ <div class="ec-float"><div class="ec-a">Assalamualaikum</div><div class="ec-b">FOLLOW UNTUK TIPS FINLAND ❄️</div></div></div>
+<audio id="s136" data-start="88.4" data-duration="1.6" src="assets/sfx/ding.wav" data-volume="0.3"></audio>
+<div id="ov137" class="clip" data-start="89.75" data-duration="0.75" style="background:#000;opacity:0;z-index:50"></div>
+<div id="cap138" class="clip cap" data-start="4.24" data-duration="0.4" style="z-index:33"><p><span>hari</span><span>ni</span><span>aku</span></p></div>
+<div id="cap139" class="clip cap" data-start="4.64" data-duration="0.5" style="z-index:33"><p><span>nak</span><span>share</span><span>dengan</span></p></div>
+<div id="cap140" class="clip cap" data-start="5.14" data-duration="1.74" style="z-index:33"><p><span>korang</span><span>perbezaan</span><span>Finland</span></p></div>
+<div id="cap141" class="clip cap" data-start="6.88" data-duration="2.1" style="z-index:33"><p><span>2026</span><span>berbanding</span><span>tahun-tahun</span></p></div>
+<div id="cap142" class="clip cap" data-start="8.98" data-duration="1.1" style="z-index:33"><p><span>sebelumnya</span><span>Salji</span><span>lah</span></p></div>
+<div id="cap143" class="clip cap" data-start="10.08" data-duration="0.52" style="z-index:33"><p><span>tak</span><span>sama</span><span>macam</span></p></div>
+<div id="cap144" class="clip cap" data-start="10.6" data-duration="0.98" style="z-index:33"><p><span>dulu</span><span>korang</span><span>jangan</span></p></div>
+<div id="cap145" class="clip cap" data-start="11.58" data-duration="1.02" style="z-index:33"><p><span>ingat</span><span>seluruh</span><span>Finland</span></p></div>
+<div id="cap146" class="clip cap" data-start="12.6" data-duration="1.14" style="z-index:33"><p><span>confirm</span><span>berputih</span><span>pada</span></p></div>
+<div id="cap147" class="clip cap" data-start="13.74" data-duration="1.04" style="z-index:33"><p><span>salji</span><span>sekarang</span><span>cuaca</span></p></div>
+<div id="cap148" class="clip cap" data-start="14.78" data-duration="1.4" style="z-index:33"><p><span>musim</span><span>sejuk</span><span>disebabkan</span></p></div>
+<div id="cap149" class="clip cap" data-start="16.18" data-duration="1.18" style="z-index:33"><p><span>climate</span><span>change</span><span>semakin</span></p></div>
+<div id="cap150" class="clip cap" data-start="17.36" data-duration="1.02" style="z-index:33"><p><span>tak</span><span>menentu</span><span>terutamanya</span></p></div>
+<div id="cap151" class="clip cap" data-start="18.38" data-duration="3.0" style="z-index:33"><p><span>kawasan-kawasan</span><span>seperti</span><span>di</span></p></div>
+<div id="cap152" class="clip cap" data-start="21.38" data-duration="2.84" style="z-index:33"><p><span>Rovaniemi</span><span>semuanya</span><span>berubah</span></p></div>
+<div id="cap153" class="clip cap" data-start="24.22" data-duration="0.56" style="z-index:33"><p><span>yang</span><span>kedua</span></p></div>
+<div id="cap154" class="clip cap" data-start="24.78" data-duration="0.52" style="z-index:33"><p><span>Northern</span><span>Light</span><span>masih</span></p></div>
+<div id="cap155" class="clip cap" data-start="25.3" data-duration="0.62" style="z-index:33"><p><span>ada</span><span>ramai</span><span>yang</span></p></div>
+<div id="cap156" class="clip cap" data-start="25.92" data-duration="0.86" style="z-index:33"><p><span>tanya</span><span>sekarang</span><span>Aurora</span></p></div>
+<div id="cap157" class="clip cap" data-start="26.78" data-duration="0.48" style="z-index:33"><p><span>masih</span><span>ada</span><span>ke</span></p></div>
+<div id="cap158" class="clip cap" data-start="27.26" data-duration="1.14" style="z-index:33"><p><span>mestilah</span><span>ada</span><span>cuma</span></p></div>
+<div id="cap159" class="clip cap" data-start="28.4" data-duration="1.12" style="z-index:33"><p><span>kita</span><span>kena</span><span>ingat</span></p></div>
+<div id="cap160" class="clip cap" data-start="29.52" data-duration="0.62" style="z-index:33"><p><span>Aurora</span><span>ni</span><span>adalah</span></p></div>
+<div id="cap161" class="clip cap" data-start="30.14" data-duration="1.04" style="z-index:33"><p><span>satu</span><span>fenomena</span><span>alam</span></p></div>
+<div id="cap162" class="clip cap" data-start="31.18" data-duration="1.52" style="z-index:33"><p><span>dia</span><span>bukan</span><span>kita</span></p></div>
+<div id="cap163" class="clip cap" data-start="32.7" data-duration="0.78" style="z-index:33"><p><span>bayar</span><span>lepas</span><span>tu</span></p></div>
+<div id="cap164" class="clip cap" data-start="33.48" data-duration="0.88" style="z-index:33"><p><span>kita</span><span>dapat</span><span>alam</span></p></div>
+<div id="cap165" class="clip cap" data-start="34.36" data-duration="0.58" style="z-index:33"><p><span>yang</span><span>hijau</span><span>yang</span></p></div>
+<div id="cap166" class="clip cap" data-start="34.94" data-duration="0.38" style="z-index:33"><p><span>ketiga</span></p></div>
+<div id="cap167" class="clip cap" data-start="35.32" data-duration="0.78" style="z-index:33"><p><span>pelancong</span><span>semakin</span><span>ramai</span></p></div>
+<div id="cap168" class="clip cap" data-start="36.1" data-duration="0.88" style="z-index:33"><p><span>ini</span><span>adalah</span><span>concern</span></p></div>
+<div id="cap169" class="clip cap" data-start="36.98" data-duration="1.2" style="z-index:33"><p><span>utama</span><span>Finland</span><span>semakin</span></p></div>
+<div id="cap170" class="clip cap" data-start="38.18" data-duration="1.06" style="z-index:33"><p><span>popular</span><span>sebagai</span><span>destinasi</span></p></div>
+<div id="cap171" class="clip cap" data-start="39.24" data-duration="2.32" style="z-index:33"><p><span>winter</span><span>Rovaniemi</span><span>especially</span></p></div>
+<div id="cap172" class="clip cap" data-start="41.56" data-duration="1.32" style="z-index:33"><p><span>rebutan</span><span>pelancong</span><span>ke</span></p></div>
+<div id="cap173" class="clip cap" data-start="42.88" data-duration="0.88" style="z-index:33"><p><span>seluruh</span><span>dunia</span><span>especially</span></p></div>
+<div id="cap174" class="clip cap" data-start="43.76" data-duration="1.58" style="z-index:33"><p><span>pada</span><span>waktu</span><span>Christmas</span></p></div>
+<div id="cap175" class="clip cap" data-start="45.34" data-duration="0.94" style="z-index:33"><p><span>yang</span><span>keempat</span></p></div>
+<div id="cap176" class="clip cap" data-start="46.28" data-duration="0.76" style="z-index:33"><p><span>pilihan</span><span>berjalan-jalan</span><span>semakin</span></p></div>
+<div id="cap177" class="clip cap" data-start="47.04" data-duration="1.2" style="z-index:33"><p><span>penting</span><span>musim</span><span>2026</span></p></div>
+<div id="cap178" class="clip cap" data-start="48.24" data-duration="0.82" style="z-index:33"><p><span>2027</span><span>lah</span><span>lapangan terbang</span></p></div>
+<div id="cap179" class="clip cap" data-start="49.06" data-duration="1.32" style="z-index:33"><p><span>Finland</span><span>mengumumkan</span><span>31</span></p></div>
+<div id="cap180" class="clip cap" data-start="50.38" data-duration="1.16" style="z-index:33"><p><span>laluan</span><span>baru</span><span>berbanding</span></p></div>
+<div id="cap181" class="clip cap" data-start="51.54" data-duration="1.5" style="z-index:33"><p><span>dengan</span><span>musim</span><span>sebelumnya</span></p></div>
+<div id="cap182" class="clip cap" data-start="53.04" data-duration="0.84" style="z-index:33"><p><span>jadi</span><span>pilihan</span><span>korang</span></p></div>
+<div id="cap183" class="clip cap" data-start="53.88" data-duration="1.66" style="z-index:33"><p><span>untuk</span><span>sampai</span><span>ke</span></p></div>
+<div id="cap184" class="clip cap" data-start="55.54" data-duration="1.22" style="z-index:33"><p><span>Lapland</span><span>semakin</span><span>berkembang</span></p></div>
+<div id="cap185" class="clip cap" data-start="56.76" data-duration="0.68" style="z-index:33"><p><span>yang</span><span>kelima</span></p></div>
+<div id="cap186" class="clip cap" data-start="57.44" data-duration="0.88" style="z-index:33"><p><span>pengalaman</span><span>winter</span><span>tetap</span></p></div>
+<div id="cap187" class="clip cap" data-start="58.32" data-duration="1.34" style="z-index:33"><p><span>luar</span><span>biasa</span><span>husky</span></p></div>
+<div id="cap188" class="clip cap" data-start="59.66" data-duration="0.74" style="z-index:33"><p><span>safari</span></p></div>
+<div id="cap189" class="clip cap" data-start="60.4" data-duration="2.36" style="z-index:33"><p><span>reindeer</span><span>sledge</span><span>snowmobile</span></p></div>
+<div id="cap190" class="clip cap" data-start="62.76" data-duration="0.58" style="z-index:33"><p><span>glass</span><span>igloo</span><span>dan</span></p></div>
+<div id="cap191" class="clip cap" data-start="63.34" data-duration="0.78" style="z-index:33"><p><span>Santa</span><span>village</span><span>ini</span></p></div>
+<div id="cap192" class="clip cap" data-start="64.12" data-duration="0.96" style="z-index:33"><p><span>semua</span><span>masih</span><span>jadi</span></p></div>
+<div id="cap193" class="clip cap" data-start="65.08" data-duration="0.7" style="z-index:33"><p><span>tarikan</span><span>pertama</span><span>di</span></p></div>
+<div id="cap194" class="clip cap" data-start="65.78" data-duration="1.0" style="z-index:33"><p><span>Finland</span><span>rugi</span><span>kalau</span></p></div>
+<div id="cap195" class="clip cap" data-start="66.78" data-duration="0.74" style="z-index:33"><p><span>korang</span><span>tak</span><span>pergi</span></p></div>
+<div id="cap196" class="clip cap" data-start="67.52" data-duration="0.92" style="z-index:33"><p><span>tak</span><span>alami</span><span>sendiri</span></p></div>
+<div id="cap197" class="clip cap" data-start="68.44" data-duration="1.2" style="z-index:33"><p><span>perasaan</span><span>sebenar</span><span>di</span></p></div>
+<div id="cap198" class="clip cap" data-start="69.64" data-duration="0.72" style="z-index:33"><p><span>Finland</span><span>ni</span><span>jadi</span></p></div>
+<div id="cap199" class="clip cap" data-start="70.36" data-duration="1.0" style="z-index:33"><p><span>persoalannya</span><span>berbaloi</span><span>lagi</span></p></div>
+<div id="cap200" class="clip cap" data-start="71.36" data-duration="0.74" style="z-index:33"><p><span>kan</span><span>untuk</span><span>pergi</span></p></div>
+<div id="cap201" class="clip cap" data-start="72.1" data-duration="0.8" style="z-index:33"><p><span>ke</span><span>Finland</span><span>pada</span></p></div>
+<div id="cap202" class="clip cap" data-start="72.9" data-duration="1.26" style="z-index:33"><p><span>tahun</span><span>2026</span><span>jawapan</span></p></div>
+<div id="cap203" class="clip cap" data-start="74.16" data-duration="1.0" style="z-index:33"><p><span>dia</span><span>masih</span><span>berbaloi</span></p></div>
+<div id="cap204" class="clip cap" data-start="75.16" data-duration="0.78" style="z-index:33"><p><span>cuma</span><span>korang</span><span>yang</span></p></div>
+<div id="cap205" class="clip cap" data-start="75.94" data-duration="0.62" style="z-index:33"><p><span>belum</span><span>lagi</span><span>pernah</span></p></div>
+<div id="cap206" class="clip cap" data-start="76.56" data-duration="1.38" style="z-index:33"><p><span>rasa</span><span>winter</span><span>yang</span></p></div>
+<div id="cap207" class="clip cap" data-start="77.94" data-duration="1.92" style="z-index:33"><p><span>sebenar</span><span>di</span><span>Rovaniemi</span></p></div>
+<div id="cap208" class="clip cap" data-start="79.86" data-duration="1.46" style="z-index:33"><p><span>di</span><span>Finland</span><span>bolehlah</span></p></div>
+<div id="cap209" class="clip cap" data-start="81.32" data-duration="1.72" style="z-index:33"><p><span>anda</span><span>rasai</span><span>sekarang</span></p></div>
+<div id="cap210" class="clip cap" data-start="83.04" data-duration="1.1" style="z-index:33"><p><span>sebelum</span><span>dia</span><span>jadi</span></p></div>
+<div id="cap211" class="clip cap" data-start="84.14" data-duration="0.68" style="z-index:33"><p><span>fully</span><span>booked</span></p></div>
+<div id="cap212" class="clip cap" data-start="84.82" data-duration="0.56" style="z-index:33"><p><span>ramai</span><span>orang</span><span>pergi</span></p></div>
+<div id="cap213" class="clip cap" data-start="85.38" data-duration="0.88" style="z-index:33"><p><span>dah</span><span>terlalu</span><span>crowded</span></p></div>
+<div id="cap214" class="clip cap" data-start="86.26" data-duration="1.28" style="z-index:33"><p><span>sampai</span><span>mereka</span><span>tutup</span></p></div>
+<div id="cap215" class="clip cap" data-start="87.54" data-duration="0.76" style="z-index:33"><p><span>bandar</span><span>tersebut</span><span>Assalamualaikum</span></p></div>
+<audio id="vo" data-start="0" data-duration="89.75" src="assets/vo_podcast.wav" data-volume="1"></audio>
+<audio id="bed" data-start="0" data-duration="90.5" src="assets/pad_bed.m4a" data-volume="0.55" data-fade-in="1.5" data-fade-out="2"></audio>
+<div class="grain-top"></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#v1",{x:-900,scale:1.08},{x:900,scale:1.0,duration:1.0,ease:"none"},0.0);
+tl.fromTo("#v2",{scale:1.12},{scale:1.0,duration:1.0,ease:"none"},1.0);
+tl.fromTo("#v3",{x:900,scale:1.08},{x:-900,scale:1.0,duration:1.36,ease:"none"},2.0);
+tl.fromTo("#fl4",{opacity:0.85},{opacity:0,duration:0.5,ease:"power2.out"},0.0);
+tl.fromTo("#fl5",{opacity:0.85},{opacity:0,duration:0.25,ease:"power2.out"},1.0);
+tl.fromTo("#fl6",{opacity:0.85},{opacity:0,duration:0.25,ease:"power2.out"},2.0);
+tl.fromTo("#hook .hk-a",{scale:2.4,opacity:0,filter:"blur(18px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:0.45,ease:"expo.out"},0.02);
+tl.fromTo("#hook .hk-b",{y:120,opacity:0},{y:0,opacity:1,duration:0.5,ease:"back.out(2)"},0.32);
+tl.fromTo("#hook .hk-c",{scaleX:0,opacity:0},{scaleX:1,opacity:1,duration:0.45,ease:"expo.out"},1.98);
+tl.to("#hook .hk-float",{y:-16,duration:1.2,ease:"sine.inOut",yoyo:true,repeat:1},0.5);
+tl.to("#hook",{scale:1.25,opacity:0,filter:"blur(12px)",duration:0.3,ease:"power2.in"},3.06);
+tl.fromTo("#v11",{scale:1.0},{scale:1.1,duration:6.34,ease:"none"},3.34);
+tl.fromTo("#fl12",{opacity:0.85},{opacity:0,duration:0.4,ease:"power2.out"},3.34);
+tl.fromTo("#lk13",{opacity:0,x:-700},{opacity:0.9,x:0,duration:0.63,ease:"sine.out"},3.4);
+tl.to("#lk13",{opacity:0,x:600,duration:0.77,ease:"sine.in"},4.03);
+tl.fromTo("#title .tc-kicker",{y:40,opacity:0,scaleX:1.4},{y:0,opacity:1,scaleX:1,duration:0.7,ease:"power3.out"},3.6);
+tl.fromTo("#title .tc-big",{y:90,opacity:0,scale:0.8},{y:0,opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)"},3.75);
+tl.fromTo("#title .tc-sub",{y:40,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},4.0);
+tl.fromTo("#title .tc-line",{scaleX:0},{scaleX:1,duration:0.8,ease:"expo.out"},4.1);
+tl.to("#title .tc-float",{y:-22,rotation:0.8,duration:1.7,ease:"sine.inOut",yoyo:true,repeat:2},4.3);
+tl.to("#title",{opacity:0,y:-60,duration:0.35,ease:"power2.in"},9.15);
+tl.fromTo("#v16",{x:300,scale:1.08},{x:-300,scale:1.0,duration:1.18,ease:"none"},9.66);
+tl.fromTo("#v17",{scale:1.0},{scale:1.1,duration:3.36,ease:"none"},10.84);
+tl.fromTo("#v18",{x:900,scale:1.08},{x:-900,scale:1.0,duration:3.66,ease:"none"},14.2);
+tl.fromTo("#v19",{x:-900,scale:1.08},{x:900,scale:1.0,duration:6.38,ease:"none"},17.86);
+tl.fromTo("#fl20",{opacity:0.85},{opacity:0,duration:0.35,ease:"power2.out"},9.66);
+tl.fromTo("#fl21",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},10.84);
+tl.fromTo("#fl22",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},14.2);
+tl.fromTo("#fl23",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},17.86);
+tl.fromTo("#hd27 .hd-num",{y:80,opacity:0,scale:1.6},{y:0,opacity:1,scale:1,duration:0.55,ease:"back.out(2)"},9.66);
+tl.fromTo("#hd27 .hd-title",{y:60,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},9.78);
+tl.to("#hd27 .hd-float",{y:-18,rotation:-0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:7},10.26);
+tl.to("#hd27",{y:-250,scale:0.62,duration:0.6,ease:"power3.inOut"},12.66);
+tl.to("#hd27",{opacity:0,duration:0.25},23.85);
+tl.fromTo("#sn30 i:nth-child(1)",{y:-60,x:0},{y:1980,x:-64,duration:8.44,ease:"none",repeat:1},7.61);
+tl.fromTo("#sn30 i:nth-child(2)",{y:-60,x:0},{y:1980,x:8,duration:8.13,ease:"none",repeat:1},7.43);
+tl.fromTo("#sn30 i:nth-child(3)",{y:-60,x:0},{y:1980,x:-42,duration:7.35,ease:"none",repeat:1},6.66);
+tl.fromTo("#sn30 i:nth-child(4)",{y:-60,x:0},{y:1980,x:50,duration:6.80,ease:"none",repeat:1},6.39);
+tl.fromTo("#sn30 i:nth-child(5)",{y:-60,x:0},{y:1980,x:77,duration:6.01,ease:"none",repeat:1},8.82);
+tl.fromTo("#sn30 i:nth-child(6)",{y:-60,x:0},{y:1980,x:-68,duration:7.05,ease:"none",repeat:1},5.66);
+tl.fromTo("#sn30 i:nth-child(7)",{y:-60,x:0},{y:1980,x:60,duration:6.83,ease:"none",repeat:1},8.49);
+tl.fromTo("#sn30 i:nth-child(8)",{y:-60,x:0},{y:1980,x:-22,duration:7.84,ease:"none",repeat:1},9.56);
+tl.fromTo("#sn30 i:nth-child(9)",{y:-60,x:0},{y:1980,x:-61,duration:6.99,ease:"none",repeat:1},7.32);
+tl.fromTo("#sn30 i:nth-child(10)",{y:-60,x:0},{y:1980,x:67,duration:6.96,ease:"none",repeat:1},7.26);
+tl.fromTo("#sn30 i:nth-child(11)",{y:-60,x:0},{y:1980,x:3,duration:6.92,ease:"none",repeat:1},5.96);
+tl.fromTo("#sn30 i:nth-child(12)",{y:-60,x:0},{y:1980,x:33,duration:5.20,ease:"none",repeat:1},9.14);
+tl.fromTo("#sn30 i:nth-child(13)",{y:-60,x:0},{y:1980,x:-3,duration:6.88,ease:"none",repeat:1},7.17);
+tl.fromTo("#sn30 i:nth-child(14)",{y:-60,x:0},{y:1980,x:-5,duration:6.83,ease:"none",repeat:1},7.15);
+tl.fromTo("#sn30 i:nth-child(15)",{y:-60,x:0},{y:1980,x:27,duration:7.24,ease:"none",repeat:1},7.48);
+tl.fromTo("#sn30 i:nth-child(16)",{y:-60,x:0},{y:1980,x:62,duration:6.92,ease:"none",repeat:1},7.65);
+tl.fromTo("#sn30 i:nth-child(17)",{y:-60,x:0},{y:1980,x:25,duration:5.13,ease:"none",repeat:1},8.58);
+tl.fromTo("#sn30 i:nth-child(18)",{y:-60,x:0},{y:1980,x:67,duration:6.96,ease:"none",repeat:1},7.57);
+tl.fromTo("#sn30 i:nth-child(19)",{y:-60,x:0},{y:1980,x:49,duration:8.30,ease:"none",repeat:1},7.61);
+tl.fromTo("#sn30 i:nth-child(20)",{y:-60,x:0},{y:1980,x:67,duration:6.27,ease:"none",repeat:1},6.33);
+tl.fromTo("#sn30 i:nth-child(21)",{y:-60,x:0},{y:1980,x:-8,duration:7.06,ease:"none",repeat:1},6.52);
+tl.fromTo("#sn30 i:nth-child(22)",{y:-60,x:0},{y:1980,x:-70,duration:6.92,ease:"none",repeat:1},6.29);
+tl.fromTo("#sn30 i:nth-child(23)",{y:-60,x:0},{y:1980,x:-14,duration:7.99,ease:"none",repeat:1},9.27);
+tl.fromTo("#sn30 i:nth-child(24)",{y:-60,x:0},{y:1980,x:69,duration:7.32,ease:"none",repeat:1},9.66);
+tl.fromTo("#sn30 i:nth-child(25)",{y:-60,x:0},{y:1980,x:40,duration:7.48,ease:"none",repeat:1},8.67);
+tl.fromTo("#sn30 i:nth-child(26)",{y:-60,x:0},{y:1980,x:-30,duration:5.62,ease:"none",repeat:1},7.12);
+tl.fromTo("#sn30 i:nth-child(27)",{y:-60,x:0},{y:1980,x:35,duration:6.97,ease:"none",repeat:1},5.86);
+tl.fromTo("#sn30 i:nth-child(28)",{y:-60,x:0},{y:1980,x:60,duration:8.83,ease:"none",repeat:1},7.31);
+tl.fromTo("#sn30 i:nth-child(29)",{y:-60,x:0},{y:1980,x:45,duration:8.74,ease:"none",repeat:1},6.99);
+tl.fromTo("#sn30 i:nth-child(30)",{y:-60,x:0},{y:1980,x:3,duration:8.23,ease:"none",repeat:1},8.01);
+tl.fromTo("#sn30 i:nth-child(31)",{y:-60,x:0},{y:1980,x:-72,duration:8.55,ease:"none",repeat:1},9.24);
+tl.fromTo("#sn30 i:nth-child(32)",{y:-60,x:0},{y:1980,x:2,duration:5.10,ease:"none",repeat:1},6.58);
+tl.fromTo("#sn30 i:nth-child(33)",{y:-60,x:0},{y:1980,x:72,duration:5.49,ease:"none",repeat:1},8.36);
+tl.fromTo("#sn30 i:nth-child(34)",{y:-60,x:0},{y:1980,x:-11,duration:7.08,ease:"none",repeat:1},9.04);
+tl.fromTo("#sn30 i:nth-child(35)",{y:-60,x:0},{y:1980,x:-16,duration:5.28,ease:"none",repeat:1},6.95);
+tl.fromTo("#sn30 i:nth-child(36)",{y:-60,x:0},{y:1980,x:54,duration:7.18,ease:"none",repeat:1},9.48);
+tl.fromTo("#sn30 i:nth-child(37)",{y:-60,x:0},{y:1980,x:60,duration:7.84,ease:"none",repeat:1},8.91);
+tl.fromTo("#sn30 i:nth-child(38)",{y:-60,x:0},{y:1980,x:73,duration:7.07,ease:"none",repeat:1},6.52);
+tl.fromTo("#sn30 i:nth-child(39)",{y:-60,x:0},{y:1980,x:-14,duration:6.70,ease:"none",repeat:1},8.10);
+tl.fromTo("#sn30 i:nth-child(40)",{y:-60,x:0},{y:1980,x:-0,duration:6.05,ease:"none",repeat:1},8.28);
+tl.fromTo("#sn30 i:nth-child(41)",{y:-60,x:0},{y:1980,x:-3,duration:6.30,ease:"none",repeat:1},7.79);
+tl.fromTo("#sn30 i:nth-child(42)",{y:-60,x:0},{y:1980,x:56,duration:8.26,ease:"none",repeat:1},6.47);
+tl.fromTo("#sn30 i:nth-child(43)",{y:-60,x:0},{y:1980,x:-15,duration:7.58,ease:"none",repeat:1},6.15);
+tl.fromTo("#sn30 i:nth-child(44)",{y:-60,x:0},{y:1980,x:-24,duration:8.84,ease:"none",repeat:1},6.98);
+tl.fromTo("#sn30 i:nth-child(45)",{y:-60,x:0},{y:1980,x:-62,duration:7.15,ease:"none",repeat:1},7.37);
+tl.fromTo("#sn30 i:nth-child(46)",{y:-60,x:0},{y:1980,x:-33,duration:5.86,ease:"none",repeat:1},7.39);
+tl.fromTo("#sn30 i:nth-child(47)",{y:-60,x:0},{y:1980,x:73,duration:6.05,ease:"none",repeat:1},9.25);
+tl.fromTo("#sn30 i:nth-child(48)",{y:-60,x:0},{y:1980,x:-50,duration:7.89,ease:"none",repeat:1},6.62);
+tl.fromTo("#sn30 i:nth-child(49)",{y:-60,x:0},{y:1980,x:-33,duration:8.35,ease:"none",repeat:1},8.55);
+tl.fromTo("#sn30 i:nth-child(50)",{y:-60,x:0},{y:1980,x:64,duration:6.65,ease:"none",repeat:1},9.41);
+tl.fromTo("#sn30 i:nth-child(51)",{y:-60,x:0},{y:1980,x:-76,duration:5.39,ease:"none",repeat:1},9.60);
+tl.fromTo("#sn30 i:nth-child(52)",{y:-60,x:0},{y:1980,x:-24,duration:8.74,ease:"none",repeat:1},7.35);
+tl.fromTo("#sn30 i:nth-child(53)",{y:-60,x:0},{y:1980,x:68,duration:7.46,ease:"none",repeat:1},7.04);
+tl.fromTo("#sn30 i:nth-child(54)",{y:-60,x:0},{y:1980,x:61,duration:8.92,ease:"none",repeat:1},7.81);
+tl.fromTo("#sn30 i:nth-child(55)",{y:-60,x:0},{y:1980,x:-18,duration:8.69,ease:"none",repeat:1},6.93);
+tl.fromTo("#sn30 i:nth-child(56)",{y:-60,x:0},{y:1980,x:-76,duration:6.75,ease:"none",repeat:1},6.72);
+tl.fromTo("#sn30 i:nth-child(57)",{y:-60,x:0},{y:1980,x:-60,duration:8.20,ease:"none",repeat:1},5.83);
+tl.fromTo("#sn30 i:nth-child(58)",{y:-60,x:0},{y:1980,x:-25,duration:7.17,ease:"none",repeat:1},6.05);
+tl.fromTo("#sn30 i:nth-child(59)",{y:-60,x:0},{y:1980,x:-61,duration:7.48,ease:"none",repeat:1},9.21);
+tl.fromTo("#sn30 i:nth-child(60)",{y:-60,x:0},{y:1980,x:-75,duration:7.62,ease:"none",repeat:1},7.07);
+tl.fromTo("#sn30 i:nth-child(61)",{y:-60,x:0},{y:1980,x:-13,duration:5.96,ease:"none",repeat:1},8.12);
+tl.fromTo("#sn30 i:nth-child(62)",{y:-60,x:0},{y:1980,x:70,duration:7.65,ease:"none",repeat:1},7.49);
+tl.fromTo("#sn30 i:nth-child(63)",{y:-60,x:0},{y:1980,x:-76,duration:5.59,ease:"none",repeat:1},8.64);
+tl.fromTo("#sn30 i:nth-child(64)",{y:-60,x:0},{y:1980,x:71,duration:6.26,ease:"none",repeat:1},8.60);
+tl.fromTo("#sn30 i:nth-child(65)",{y:-60,x:0},{y:1980,x:74,duration:7.60,ease:"none",repeat:1},7.45);
+tl.fromTo("#sn30 i:nth-child(66)",{y:-60,x:0},{y:1980,x:-29,duration:8.02,ease:"none",repeat:1},7.13);
+tl.fromTo("#sn30 i:nth-child(67)",{y:-60,x:0},{y:1980,x:75,duration:6.88,ease:"none",repeat:1},5.75);
+tl.fromTo("#sn30 i:nth-child(68)",{y:-60,x:0},{y:1980,x:-16,duration:8.62,ease:"none",repeat:1},5.95);
+tl.fromTo("#sn30 i:nth-child(69)",{y:-60,x:0},{y:1980,x:-25,duration:8.32,ease:"none",repeat:1},8.73);
+tl.fromTo("#sn30 i:nth-child(70)",{y:-60,x:0},{y:1980,x:-4,duration:7.20,ease:"none",repeat:1},7.11);
+tl.fromTo("#sn31 i:nth-child(1)",{y:-60,x:0},{y:1980,x:-55,duration:7.51,ease:"none",repeat:1},13.45);
+tl.fromTo("#sn31 i:nth-child(2)",{y:-60,x:0},{y:1980,x:32,duration:8.34,ease:"none",repeat:1},10.94);
+tl.fromTo("#sn31 i:nth-child(3)",{y:-60,x:0},{y:1980,x:37,duration:6.49,ease:"none",repeat:1},13.86);
+tl.fromTo("#sn31 i:nth-child(4)",{y:-60,x:0},{y:1980,x:-45,duration:5.07,ease:"none",repeat:2},10.20);
+tl.fromTo("#sn31 i:nth-child(5)",{y:-60,x:0},{y:1980,x:-19,duration:8.82,ease:"none",repeat:1},11.91);
+tl.fromTo("#sn31 i:nth-child(6)",{y:-60,x:0},{y:1980,x:1,duration:5.63,ease:"none",repeat:2},11.62);
+tl.fromTo("#sn31 i:nth-child(7)",{y:-60,x:0},{y:1980,x:-73,duration:6.05,ease:"none",repeat:1},12.87);
+tl.fromTo("#sn31 i:nth-child(8)",{y:-60,x:0},{y:1980,x:7,duration:6.17,ease:"none",repeat:1},13.55);
+tl.fromTo("#sn31 i:nth-child(9)",{y:-60,x:0},{y:1980,x:-78,duration:7.99,ease:"none",repeat:1},13.45);
+tl.fromTo("#sn31 i:nth-child(10)",{y:-60,x:0},{y:1980,x:64,duration:8.25,ease:"none",repeat:1},12.51);
+tl.fromTo("#sn31 i:nth-child(11)",{y:-60,x:0},{y:1980,x:-51,duration:7.06,ease:"none",repeat:1},13.52);
+tl.fromTo("#sn31 i:nth-child(12)",{y:-60,x:0},{y:1980,x:61,duration:7.06,ease:"none",repeat:1},10.65);
+tl.fromTo("#sn31 i:nth-child(13)",{y:-60,x:0},{y:1980,x:-45,duration:6.47,ease:"none",repeat:1},12.70);
+tl.fromTo("#sn31 i:nth-child(14)",{y:-60,x:0},{y:1980,x:-2,duration:8.94,ease:"none",repeat:1},13.69);
+tl.fromTo("#sn31 i:nth-child(15)",{y:-60,x:0},{y:1980,x:24,duration:7.47,ease:"none",repeat:1},12.68);
+tl.fromTo("#sn31 i:nth-child(16)",{y:-60,x:0},{y:1980,x:53,duration:7.08,ease:"none",repeat:1},13.72);
+tl.fromTo("#sn31 i:nth-child(17)",{y:-60,x:0},{y:1980,x:45,duration:5.33,ease:"none",repeat:2},11.86);
+tl.fromTo("#sn31 i:nth-child(18)",{y:-60,x:0},{y:1980,x:-44,duration:8.01,ease:"none",repeat:1},12.95);
+tl.fromTo("#sn31 i:nth-child(19)",{y:-60,x:0},{y:1980,x:36,duration:8.63,ease:"none",repeat:1},12.87);
+tl.fromTo("#sn31 i:nth-child(20)",{y:-60,x:0},{y:1980,x:-45,duration:8.23,ease:"none",repeat:1},13.49);
+tl.fromTo("#sn31 i:nth-child(21)",{y:-60,x:0},{y:1980,x:49,duration:6.64,ease:"none",repeat:1},11.05);
+tl.fromTo("#sn31 i:nth-child(22)",{y:-60,x:0},{y:1980,x:-60,duration:7.63,ease:"none",repeat:1},11.23);
+tl.fromTo("#sn31 i:nth-child(23)",{y:-60,x:0},{y:1980,x:-9,duration:8.36,ease:"none",repeat:1},12.92);
+tl.fromTo("#sn31 i:nth-child(24)",{y:-60,x:0},{y:1980,x:10,duration:8.89,ease:"none",repeat:1},13.26);
+tl.fromTo("#sn31 i:nth-child(25)",{y:-60,x:0},{y:1980,x:-77,duration:6.60,ease:"none",repeat:1},12.37);
+tl.fromTo("#sn31 i:nth-child(26)",{y:-60,x:0},{y:1980,x:68,duration:7.72,ease:"none",repeat:1},12.85);
+tl.fromTo("#sn31 i:nth-child(27)",{y:-60,x:0},{y:1980,x:7,duration:7.67,ease:"none",repeat:1},10.39);
+tl.fromTo("#sn31 i:nth-child(28)",{y:-60,x:0},{y:1980,x:36,duration:8.69,ease:"none",repeat:1},12.88);
+tl.fromTo("#sn31 i:nth-child(29)",{y:-60,x:0},{y:1980,x:23,duration:6.34,ease:"none",repeat:1},13.19);
+tl.fromTo("#sn31 i:nth-child(30)",{y:-60,x:0},{y:1980,x:-26,duration:8.56,ease:"none",repeat:1},12.30);
+tl.fromTo("#sn31 i:nth-child(31)",{y:-60,x:0},{y:1980,x:-37,duration:8.41,ease:"none",repeat:1},13.72);
+tl.fromTo("#sn31 i:nth-child(32)",{y:-60,x:0},{y:1980,x:21,duration:6.11,ease:"none",repeat:1},12.37);
+tl.fromTo("#sn31 i:nth-child(33)",{y:-60,x:0},{y:1980,x:-65,duration:5.05,ease:"none",repeat:2},12.04);
+tl.fromTo("#sn31 i:nth-child(34)",{y:-60,x:0},{y:1980,x:-53,duration:7.42,ease:"none",repeat:1},12.35);
+tl.fromTo("#sn31 i:nth-child(35)",{y:-60,x:0},{y:1980,x:9,duration:7.72,ease:"none",repeat:1},11.35);
+tl.fromTo("#sn31 i:nth-child(36)",{y:-60,x:0},{y:1980,x:37,duration:5.74,ease:"none",repeat:2},12.52);
+tl.fromTo("#sn31 i:nth-child(37)",{y:-60,x:0},{y:1980,x:-25,duration:7.63,ease:"none",repeat:1},10.56);
+tl.fromTo("#sn31 i:nth-child(38)",{y:-60,x:0},{y:1980,x:54,duration:8.53,ease:"none",repeat:1},13.18);
+tl.fromTo("#sn31 i:nth-child(39)",{y:-60,x:0},{y:1980,x:-39,duration:8.24,ease:"none",repeat:1},14.11);
+tl.fromTo("#sn31 i:nth-child(40)",{y:-60,x:0},{y:1980,x:-16,duration:8.37,ease:"none",repeat:1},13.11);
+tl.fromTo("#sn31 i:nth-child(41)",{y:-60,x:0},{y:1980,x:36,duration:5.26,ease:"none",repeat:2},12.56);
+tl.fromTo("#sn31 i:nth-child(42)",{y:-60,x:0},{y:1980,x:-3,duration:6.19,ease:"none",repeat:2},11.14);
+tl.fromTo("#sn31 i:nth-child(43)",{y:-60,x:0},{y:1980,x:-29,duration:6.30,ease:"none",repeat:1},12.11);
+tl.fromTo("#sn31 i:nth-child(44)",{y:-60,x:0},{y:1980,x:-52,duration:8.45,ease:"none",repeat:1},10.24);
+tl.fromTo("#sn31 i:nth-child(45)",{y:-60,x:0},{y:1980,x:-19,duration:7.08,ease:"none",repeat:1},10.71);
+tl.fromTo("#sn31 i:nth-child(46)",{y:-60,x:0},{y:1980,x:-46,duration:6.86,ease:"none",repeat:1},13.34);
+tl.fromTo("#sn31 i:nth-child(47)",{y:-60,x:0},{y:1980,x:-37,duration:8.17,ease:"none",repeat:1},12.15);
+tl.fromTo("#sn31 i:nth-child(48)",{y:-60,x:0},{y:1980,x:-28,duration:8.36,ease:"none",repeat:1},11.96);
+tl.fromTo("#sn31 i:nth-child(49)",{y:-60,x:0},{y:1980,x:-56,duration:7.16,ease:"none",repeat:1},11.74);
+tl.fromTo("#sn31 i:nth-child(50)",{y:-60,x:0},{y:1980,x:51,duration:5.53,ease:"none",repeat:2},11.29);
+tl.fromTo("#sn31 i:nth-child(51)",{y:-60,x:0},{y:1980,x:46,duration:5.14,ease:"none",repeat:2},11.53);
+tl.fromTo("#sn31 i:nth-child(52)",{y:-60,x:0},{y:1980,x:-23,duration:7.16,ease:"none",repeat:1},13.13);
+tl.fromTo("#sn31 i:nth-child(53)",{y:-60,x:0},{y:1980,x:-55,duration:5.74,ease:"none",repeat:1},13.99);
+tl.fromTo("#sn31 i:nth-child(54)",{y:-60,x:0},{y:1980,x:-45,duration:5.12,ease:"none",repeat:2},12.02);
+tl.fromTo("#sn31 i:nth-child(55)",{y:-60,x:0},{y:1980,x:-55,duration:7.99,ease:"none",repeat:1},12.34);
+tl.fromTo("#sn31 i:nth-child(56)",{y:-60,x:0},{y:1980,x:-65,duration:5.03,ease:"none",repeat:2},14.04);
+tl.fromTo("#sn31 i:nth-child(57)",{y:-60,x:0},{y:1980,x:41,duration:6.03,ease:"none",repeat:2},10.95);
+tl.fromTo("#sn31 i:nth-child(58)",{y:-60,x:0},{y:1980,x:-11,duration:6.69,ease:"none",repeat:1},10.93);
+tl.fromTo("#sn31 i:nth-child(59)",{y:-60,x:0},{y:1980,x:-46,duration:8.87,ease:"none",repeat:1},13.30);
+tl.fromTo("#sn31 i:nth-child(60)",{y:-60,x:0},{y:1980,x:57,duration:6.69,ease:"none",repeat:1},12.51);
+tl.fromTo("#sn31 i:nth-child(61)",{y:-60,x:0},{y:1980,x:72,duration:6.76,ease:"none",repeat:1},11.68);
+tl.fromTo("#sn31 i:nth-child(62)",{y:-60,x:0},{y:1980,x:-61,duration:7.96,ease:"none",repeat:1},10.61);
+tl.fromTo("#sn31 i:nth-child(63)",{y:-60,x:0},{y:1980,x:-52,duration:5.63,ease:"none",repeat:2},11.71);
+tl.fromTo("#sn31 i:nth-child(64)",{y:-60,x:0},{y:1980,x:-75,duration:8.93,ease:"none",repeat:1},10.41);
+tl.fromTo("#sn31 i:nth-child(65)",{y:-60,x:0},{y:1980,x:-34,duration:8.16,ease:"none",repeat:1},10.55);
+tl.fromTo("#sn31 i:nth-child(66)",{y:-60,x:0},{y:1980,x:54,duration:8.55,ease:"none",repeat:1},12.12);
+tl.fromTo("#sn31 i:nth-child(67)",{y:-60,x:0},{y:1980,x:75,duration:7.24,ease:"none",repeat:1},11.03);
+tl.fromTo("#sn31 i:nth-child(68)",{y:-60,x:0},{y:1980,x:27,duration:8.72,ease:"none",repeat:1},11.83);
+tl.fromTo("#sn31 i:nth-child(69)",{y:-60,x:0},{y:1980,x:-25,duration:6.84,ease:"none",repeat:1},11.47);
+tl.fromTo("#sn31 i:nth-child(70)",{y:-60,x:0},{y:1980,x:-36,duration:5.39,ease:"none",repeat:2},12.08);
+tl.fromTo("#c32 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},11.2);
+tl.to("#c32 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},11.7);
+tl.to("#c32 span",{opacity:0,scale:0.9,duration:0.25},13.85);
+tl.fromTo("#c34 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},16.15);
+tl.to("#c34 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:1},16.65);
+tl.to("#c34 span",{opacity:0,scale:0.9,duration:0.25},19.55);
+tl.fromTo("#pin36 .pin-dot",{scale:0},{scale:1,duration:0.4,ease:"back.out(3)"},21.3);
+tl.fromTo("#pin36 .pin-ring",{scale:0.4,opacity:0.9},{scale:2.6,opacity:0,duration:1.2,ease:"power2.out",repeat:1},21.5);
+tl.fromTo("#pin36 .pin-label",{x:-40,opacity:0},{x:0,opacity:1,duration:0.45,ease:"power3.out"},21.45);
+tl.to("#pin36",{opacity:0,duration:0.3},23.7);
+tl.fromTo("#v38",{x:300,scale:1.08},{x:-300,scale:1.0,duration:10.6,ease:"none"},24.22);
+tl.fromTo("#st39 i:nth-child(1)",{opacity:0.2},{opacity:1,duration:2.09,ease:"sine.inOut",yoyo:true,repeat:5},24.78);
+tl.fromTo("#st39 i:nth-child(2)",{opacity:0.2},{opacity:1,duration:1.44,ease:"sine.inOut",yoyo:true,repeat:7},24.70);
+tl.fromTo("#st39 i:nth-child(3)",{opacity:0.2},{opacity:1,duration:0.95,ease:"sine.inOut",yoyo:true,repeat:11},24.31);
+tl.fromTo("#st39 i:nth-child(4)",{opacity:0.2},{opacity:1,duration:1.85,ease:"sine.inOut",yoyo:true,repeat:5},24.29);
+tl.fromTo("#st39 i:nth-child(5)",{opacity:0.2},{opacity:1,duration:2.07,ease:"sine.inOut",yoyo:true,repeat:5},24.94);
+tl.fromTo("#st39 i:nth-child(6)",{opacity:0.2},{opacity:1,duration:2.06,ease:"sine.inOut",yoyo:true,repeat:5},24.91);
+tl.fromTo("#st39 i:nth-child(7)",{opacity:0.2},{opacity:1,duration:1.39,ease:"sine.inOut",yoyo:true,repeat:7},24.71);
+tl.fromTo("#st39 i:nth-child(8)",{opacity:0.2},{opacity:1,duration:1.62,ease:"sine.inOut",yoyo:true,repeat:6},24.81);
+tl.fromTo("#st39 i:nth-child(9)",{opacity:0.2},{opacity:1,duration:1.34,ease:"sine.inOut",yoyo:true,repeat:7},24.25);
+tl.fromTo("#st39 i:nth-child(10)",{opacity:0.2},{opacity:1,duration:1.53,ease:"sine.inOut",yoyo:true,repeat:6},24.49);
+tl.fromTo("#st39 i:nth-child(11)",{opacity:0.2},{opacity:1,duration:1.64,ease:"sine.inOut",yoyo:true,repeat:6},24.74);
+tl.fromTo("#st39 i:nth-child(12)",{opacity:0.2},{opacity:1,duration:1.10,ease:"sine.inOut",yoyo:true,repeat:9},24.30);
+tl.fromTo("#st39 i:nth-child(13)",{opacity:0.2},{opacity:1,duration:0.95,ease:"sine.inOut",yoyo:true,repeat:11},25.21);
+tl.fromTo("#st39 i:nth-child(14)",{opacity:0.2},{opacity:1,duration:1.17,ease:"sine.inOut",yoyo:true,repeat:9},25.02);
+tl.fromTo("#st39 i:nth-child(15)",{opacity:0.2},{opacity:1,duration:1.03,ease:"sine.inOut",yoyo:true,repeat:10},25.13);
+tl.fromTo("#st39 i:nth-child(16)",{opacity:0.2},{opacity:1,duration:1.59,ease:"sine.inOut",yoyo:true,repeat:6},25.12);
+tl.fromTo("#st39 i:nth-child(17)",{opacity:0.2},{opacity:1,duration:2.17,ease:"sine.inOut",yoyo:true,repeat:4},24.91);
+tl.fromTo("#st39 i:nth-child(18)",{opacity:0.2},{opacity:1,duration:2.14,ease:"sine.inOut",yoyo:true,repeat:4},25.12);
+tl.fromTo("#st39 i:nth-child(19)",{opacity:0.2},{opacity:1,duration:0.87,ease:"sine.inOut",yoyo:true,repeat:12},24.31);
+tl.fromTo("#st39 i:nth-child(20)",{opacity:0.2},{opacity:1,duration:1.66,ease:"sine.inOut",yoyo:true,repeat:6},24.26);
+tl.fromTo("#st39 i:nth-child(21)",{opacity:0.2},{opacity:1,duration:1.57,ease:"sine.inOut",yoyo:true,repeat:6},24.77);
+tl.fromTo("#st39 i:nth-child(22)",{opacity:0.2},{opacity:1,duration:0.87,ease:"sine.inOut",yoyo:true,repeat:12},24.57);
+tl.fromTo("#st39 i:nth-child(23)",{opacity:0.2},{opacity:1,duration:0.82,ease:"sine.inOut",yoyo:true,repeat:12},24.61);
+tl.fromTo("#st39 i:nth-child(24)",{opacity:0.2},{opacity:1,duration:1.13,ease:"sine.inOut",yoyo:true,repeat:9},24.78);
+tl.fromTo("#st39 i:nth-child(25)",{opacity:0.2},{opacity:1,duration:1.70,ease:"sine.inOut",yoyo:true,repeat:6},24.39);
+tl.fromTo("#st39 i:nth-child(26)",{opacity:0.2},{opacity:1,duration:0.98,ease:"sine.inOut",yoyo:true,repeat:10},25.16);
+tl.fromTo("#st39 i:nth-child(27)",{opacity:0.2},{opacity:1,duration:1.46,ease:"sine.inOut",yoyo:true,repeat:7},24.91);
+tl.fromTo("#st39 i:nth-child(28)",{opacity:0.2},{opacity:1,duration:0.96,ease:"sine.inOut",yoyo:true,repeat:11},24.22);
+tl.fromTo("#st39 i:nth-child(29)",{opacity:0.2},{opacity:1,duration:1.39,ease:"sine.inOut",yoyo:true,repeat:7},24.79);
+tl.fromTo("#st39 i:nth-child(30)",{opacity:0.2},{opacity:1,duration:1.63,ease:"sine.inOut",yoyo:true,repeat:6},24.87);
+tl.fromTo("#st39 i:nth-child(31)",{opacity:0.2},{opacity:1,duration:1.23,ease:"sine.inOut",yoyo:true,repeat:8},24.90);
+tl.fromTo("#st39 i:nth-child(32)",{opacity:0.2},{opacity:1,duration:1.54,ease:"sine.inOut",yoyo:true,repeat:6},25.19);
+tl.fromTo("#st39 i:nth-child(33)",{opacity:0.2},{opacity:1,duration:1.63,ease:"sine.inOut",yoyo:true,repeat:6},24.46);
+tl.fromTo("#st39 i:nth-child(34)",{opacity:0.2},{opacity:1,duration:1.50,ease:"sine.inOut",yoyo:true,repeat:7},24.88);
+tl.fromTo("#st39 i:nth-child(35)",{opacity:0.2},{opacity:1,duration:1.24,ease:"sine.inOut",yoyo:true,repeat:8},24.63);
+tl.fromTo("#st39 i:nth-child(36)",{opacity:0.2},{opacity:1,duration:1.01,ease:"sine.inOut",yoyo:true,repeat:10},24.85);
+tl.fromTo("#st39 i:nth-child(37)",{opacity:0.2},{opacity:1,duration:1.96,ease:"sine.inOut",yoyo:true,repeat:5},24.66);
+tl.fromTo("#st39 i:nth-child(38)",{opacity:0.2},{opacity:1,duration:1.88,ease:"sine.inOut",yoyo:true,repeat:5},24.95);
+tl.fromTo("#st39 i:nth-child(39)",{opacity:0.2},{opacity:1,duration:1.37,ease:"sine.inOut",yoyo:true,repeat:7},24.52);
+tl.fromTo("#st39 i:nth-child(40)",{opacity:0.2},{opacity:1,duration:0.84,ease:"sine.inOut",yoyo:true,repeat:12},24.43);
+tl.fromTo("#st39 i:nth-child(41)",{opacity:0.2},{opacity:1,duration:1.36,ease:"sine.inOut",yoyo:true,repeat:7},25.09);
+tl.fromTo("#st39 i:nth-child(42)",{opacity:0.2},{opacity:1,duration:1.34,ease:"sine.inOut",yoyo:true,repeat:7},24.82);
+tl.fromTo("#st39 i:nth-child(43)",{opacity:0.2},{opacity:1,duration:1.22,ease:"sine.inOut",yoyo:true,repeat:8},24.76);
+tl.fromTo("#st39 i:nth-child(44)",{opacity:0.2},{opacity:1,duration:2.09,ease:"sine.inOut",yoyo:true,repeat:5},24.46);
+tl.fromTo("#st39 i:nth-child(45)",{opacity:0.2},{opacity:1,duration:1.07,ease:"sine.inOut",yoyo:true,repeat:9},24.39);
+tl.fromTo("#st39 i:nth-child(46)",{opacity:0.2},{opacity:1,duration:1.33,ease:"sine.inOut",yoyo:true,repeat:7},24.72);
+tl.fromTo("#st39 i:nth-child(47)",{opacity:0.2},{opacity:1,duration:1.64,ease:"sine.inOut",yoyo:true,repeat:6},24.56);
+tl.fromTo("#st39 i:nth-child(48)",{opacity:0.2},{opacity:1,duration:1.68,ease:"sine.inOut",yoyo:true,repeat:6},24.75);
+tl.fromTo("#st39 i:nth-child(49)",{opacity:0.2},{opacity:1,duration:1.73,ease:"sine.inOut",yoyo:true,repeat:6},25.18);
+tl.fromTo("#st39 i:nth-child(50)",{opacity:0.2},{opacity:1,duration:1.35,ease:"sine.inOut",yoyo:true,repeat:7},24.44);
+tl.fromTo("#st39 i:nth-child(51)",{opacity:0.2},{opacity:1,duration:2.07,ease:"sine.inOut",yoyo:true,repeat:5},25.07);
+tl.fromTo("#st39 i:nth-child(52)",{opacity:0.2},{opacity:1,duration:2.01,ease:"sine.inOut",yoyo:true,repeat:5},25.09);
+tl.fromTo("#st39 i:nth-child(53)",{opacity:0.2},{opacity:1,duration:1.66,ease:"sine.inOut",yoyo:true,repeat:6},24.69);
+tl.fromTo("#st39 i:nth-child(54)",{opacity:0.2},{opacity:1,duration:0.84,ease:"sine.inOut",yoyo:true,repeat:12},24.30);
+tl.fromTo("#st39 i:nth-child(55)",{opacity:0.2},{opacity:1,duration:1.64,ease:"sine.inOut",yoyo:true,repeat:6},24.86);
+tl.fromTo("#st39 i:nth-child(56)",{opacity:0.2},{opacity:1,duration:1.25,ease:"sine.inOut",yoyo:true,repeat:8},25.12);
+tl.fromTo("#st39 i:nth-child(57)",{opacity:0.2},{opacity:1,duration:1.01,ease:"sine.inOut",yoyo:true,repeat:10},24.85);
+tl.fromTo("#st39 i:nth-child(58)",{opacity:0.2},{opacity:1,duration:2.02,ease:"sine.inOut",yoyo:true,repeat:5},24.77);
+tl.fromTo("#st39 i:nth-child(59)",{opacity:0.2},{opacity:1,duration:1.29,ease:"sine.inOut",yoyo:true,repeat:8},24.37);
+tl.fromTo("#st39 i:nth-child(60)",{opacity:0.2},{opacity:1,duration:2.20,ease:"sine.inOut",yoyo:true,repeat:4},25.02);
+tl.fromTo("#au40",{opacity:0},{opacity:1,duration:1.4,ease:"sine.out"},24.3);
+tl.fromTo("#au40 b:nth-child(1)",{x:120,scaleY:0.8,opacity:0.55},{x:-120,scaleY:1.25,opacity:0.95,duration:3.2,ease:"sine.inOut",yoyo:true,repeat:3},24.3);
+tl.fromTo("#au40 b:nth-child(2)",{x:-120,scaleY:0.8,opacity:0.55},{x:120,scaleY:1.25,opacity:0.95,duration:4.1,ease:"sine.inOut",yoyo:true,repeat:2},24.3);
+tl.fromTo("#au40 b:nth-child(3)",{x:120,scaleY:0.8,opacity:0.55},{x:-120,scaleY:1.25,opacity:0.95,duration:5.0,ease:"sine.inOut",yoyo:true,repeat:2},24.3);
+tl.fromTo("#au40 b:nth-child(4)",{x:-120,scaleY:0.8,opacity:0.55},{x:120,scaleY:1.25,opacity:0.95,duration:5.9,ease:"sine.inOut",yoyo:true,repeat:1},24.3);
+tl.to("#au40",{opacity:0,duration:0.4},34.4);
+tl.fromTo("#fl42",{opacity:0.5},{opacity:0,duration:0.4,ease:"power2.out"},24.22);
+tl.fromTo("#hd45 .hd-num",{y:80,opacity:0,scale:1.6},{y:0,opacity:1,scale:1,duration:0.55,ease:"back.out(2)"},24.22);
+tl.fromTo("#hd45 .hd-title",{y:60,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},24.34);
+tl.to("#hd45 .hd-float",{y:-18,rotation:-0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:5},24.82);
+tl.to("#hd45",{y:-250,scale:0.62,duration:0.6,ease:"power3.inOut"},27.22);
+tl.to("#hd45",{opacity:0,duration:0.25},34.45);
+tl.fromTo("#c48 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},26.6);
+tl.to("#c48 span",{opacity:0,scale:0.9,duration:0.25},27.75);
+tl.fromTo("#c50 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},28.4);
+tl.to("#c50 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},28.9);
+tl.to("#c50 span",{opacity:0,scale:0.9,duration:0.25},30.85);
+tl.fromTo("#c52 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},31.3);
+tl.to("#c52 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},31.8);
+tl.to("#c52 span",{opacity:0,scale:0.9,duration:0.25},34.35);
+tl.fromTo("#v54",{scale:1.0},{scale:1.1,duration:4.9,ease:"none"},34.8);
+tl.fromTo("#v55",{x:-900,scale:1.08},{x:900,scale:1.0,duration:5.66,ease:"none"},39.7);
+tl.fromTo("#fl56",{opacity:0.85},{opacity:0,duration:0.35,ease:"power2.out"},34.8);
+tl.fromTo("#fl57",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},39.7);
+tl.fromTo("#hd59 .hd-num",{y:80,opacity:0,scale:1.6},{y:0,opacity:1,scale:1,duration:0.55,ease:"back.out(2)"},34.8);
+tl.fromTo("#hd59 .hd-title",{y:60,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},34.919999999999995);
+tl.to("#hd59 .hd-float",{y:-18,rotation:-0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:5},35.4);
+tl.to("#hd59",{y:-250,scale:0.62,duration:0.6,ease:"power3.inOut"},37.8);
+tl.to("#hd59",{opacity:0,duration:0.25},44.95);
+tl.fromTo("#crowd",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},36.1);
+tl.fromTo("#crowd i:nth-child(1)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},36.40);
+tl.fromTo("#crowd i:nth-child(2)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},36.54);
+tl.fromTo("#crowd i:nth-child(3)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},36.68);
+tl.fromTo("#crowd i:nth-child(4)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},36.82);
+tl.fromTo("#crowd i:nth-child(5)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},36.96);
+tl.fromTo("#crowd i:nth-child(6)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.10);
+tl.fromTo("#crowd i:nth-child(7)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.24);
+tl.fromTo("#crowd i:nth-child(8)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.38);
+tl.fromTo("#crowd i:nth-child(9)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.52);
+tl.fromTo("#crowd i:nth-child(10)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.66);
+tl.fromTo("#crowd i:nth-child(11)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.80);
+tl.fromTo("#crowd i:nth-child(12)",{scale:0,opacity:0},{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"},37.94);
+tl.to("#crowd",{opacity:0,duration:0.3},39.3);
+tl.fromTo("#pin74 .pin-dot",{scale:0},{scale:1,duration:0.4,ease:"back.out(3)"},39.75);
+tl.fromTo("#pin74 .pin-ring",{scale:0.4,opacity:0.9},{scale:2.6,opacity:0,duration:1.2,ease:"power2.out",repeat:1},39.95);
+tl.fromTo("#pin74 .pin-label",{x:-40,opacity:0},{x:0,opacity:1,duration:0.45,ease:"power3.out"},39.9);
+tl.to("#pin74",{opacity:0,duration:0.3},42.900000000000006);
+tl.fromTo("#c76 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},43.3);
+tl.to("#c76 span",{opacity:0,scale:0.9,duration:0.25},44.95);
+tl.fromTo("#v78",{scale:1.0},{scale:1.1,duration:11.44,ease:"none"},45.34);
+tl.fromTo("#fl80",{opacity:0.85},{opacity:0,duration:0.35,ease:"power2.out"},45.34);
+tl.fromTo("#hd81 .hd-num",{y:80,opacity:0,scale:1.6},{y:0,opacity:1,scale:1,duration:0.55,ease:"back.out(2)"},45.34);
+tl.fromTo("#hd81 .hd-title",{y:60,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},45.46);
+tl.to("#hd81 .hd-float",{y:-18,rotation:-0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:5},45.940000000000005);
+tl.to("#hd81",{y:-250,scale:0.62,duration:0.6,ease:"power3.inOut"},48.34);
+tl.to("#hd81",{opacity:0,duration:0.25},56.35);
+tl.fromTo("#map",{opacity:0},{opacity:1,duration:0.5},45.6);
+tl.fromTo("#rt0",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},46.10);
+tl.fromTo("#rt1",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},46.65);
+tl.fromTo("#rt2",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},47.20);
+tl.fromTo("#rt3",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},47.75);
+tl.fromTo("#rt4",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},48.30);
+tl.fromTo("#rt5",{strokeDashoffset:1400},{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},48.85);
+tl.fromTo("#map .hub-ring",{attr:{r:16},opacity:0.9},{attr:{r:90},opacity:0,duration:1.3,ease:"power2.out",repeat:7},46.4);
+tl.fromTo("#plane",{x:60,y:1140,rotation:-30,opacity:0},{x:520,y:910,rotation:20,opacity:1,duration:2.2,ease:"power1.inOut"},47.0);
+tl.to("#plane",{x:1180,y:580,rotation:-20,duration:1.8,ease:"power2.in"},49.6);
+tl.to("#map",{opacity:0,duration:0.4},56.3);
+tl.fromTo("#c90 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},47.5);
+tl.to("#c90 span",{opacity:0,scale:0.9,duration:0.25},49.35);
+tl.fromTo("#count",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.45,ease:"back.out(2)"},49.7);
+tl.fromTo("#ctv",{innerText:0},{innerText:31,duration:1.0,ease:"power2.out",snap:{innerText:1}},49.75);
+tl.to("#count",{y:-14,duration:0.9,ease:"sine.inOut",yoyo:true,repeat:1},50.6);
+tl.to("#count",{opacity:0,duration:0.3},52.6);
+tl.fromTo("#pin101 .pin-dot",{scale:0},{scale:1,duration:0.4,ease:"back.out(3)"},55.4);
+tl.fromTo("#pin101 .pin-ring",{scale:0.4,opacity:0.9},{scale:2.6,opacity:0,duration:1.2,ease:"power2.out",repeat:0},55.6);
+tl.fromTo("#pin101 .pin-label",{x:-40,opacity:0},{x:0,opacity:1,duration:0.45,ease:"power3.out"},55.55);
+tl.to("#pin101",{opacity:0,duration:0.3},56.300000000000004);
+tl.fromTo("#v103",{x:900,scale:1.08},{x:-900,scale:1.0,duration:7.14,ease:"none"},56.76);
+tl.fromTo("#v104",{scale:1.0},{scale:1.1,duration:6.4,ease:"none"},63.9);
+tl.fromTo("#fl105",{opacity:0.85},{opacity:0,duration:0.35,ease:"power2.out"},56.76);
+tl.fromTo("#fl106",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},63.9);
+tl.fromTo("#hd108 .hd-num",{y:80,opacity:0,scale:1.6},{y:0,opacity:1,scale:1,duration:0.55,ease:"back.out(2)"},56.76);
+tl.fromTo("#hd108 .hd-title",{y:60,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},56.879999999999995);
+tl.to("#hd108 .hd-float",{y:-18,rotation:-0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:6},57.36);
+tl.to("#hd108",{y:-250,scale:0.62,duration:0.6,ease:"power3.inOut"},59.76);
+tl.to("#hd108",{opacity:0,duration:0.25},69.85);
+tl.fromTo("#list li:nth-child(1)",{x:-260,opacity:0},{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"},59.04);
+tl.fromTo("#list li:nth-child(2)",{x:-260,opacity:0},{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"},60.4);
+tl.fromTo("#list li:nth-child(3)",{x:-260,opacity:0},{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"},61.84);
+tl.fromTo("#list li:nth-child(4)",{x:-260,opacity:0},{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"},62.76);
+tl.fromTo("#list li:nth-child(5)",{x:-260,opacity:0},{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"},63.34);
+tl.to("#list",{y:-14,duration:1.3,ease:"sine.inOut",yoyo:true,repeat:3},60.2);
+tl.to("#list li",{x:220,opacity:0,duration:0.3,stagger:0.05,ease:"power2.in"},65.55);
+tl.fromTo("#c116 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},66.1);
+tl.to("#c116 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:1},66.6);
+tl.to("#c116 span",{opacity:0,scale:0.9,duration:0.25},69.65);
+tl.fromTo("#v119",{scale:1.0},{scale:1.1,duration:10.22,ease:"none"},70.28);
+tl.fromTo("#v120",{x:-900,scale:1.08},{x:900,scale:1.0,duration:5.76,ease:"none"},80.5);
+tl.fromTo("#v121",{scale:1.12},{scale:1.0,duration:4.24,ease:"none"},86.26);
+tl.fromTo("#fl122",{opacity:0.85},{opacity:0,duration:0.4,ease:"power2.out"},70.28);
+tl.fromTo("#lk123",{opacity:0,x:-700},{opacity:0.9,x:0,duration:0.675,ease:"sine.out"},70.3);
+tl.to("#lk123",{opacity:0,x:600,duration:0.8250000000000001,ease:"sine.in"},70.975);
+tl.fromTo("#fl124",{opacity:0.85},{opacity:0,duration:0.2,ease:"power2.out"},80.5);
+tl.fromTo("#fl125",{opacity:0.85},{opacity:0,duration:0.25,ease:"power2.out"},86.26);
+tl.fromTo("#q .q-a",{y:80,opacity:0,rotation:-3},{y:0,opacity:1,rotation:0,duration:0.55,ease:"back.out(2)"},70.36);
+tl.fromTo("#q .q-b",{y:40,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},70.6);
+tl.fromTo("#stamp",{scale:3,opacity:0,rotation:-14},{scale:1,opacity:1,rotation:-6,duration:0.35,ease:"power4.in"},74.3);
+tl.to("#q .q-float",{y:-20,rotation:0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:5},71.0);
+tl.to("#q",{opacity:0,y:-60,duration:0.35},79.9);
+tl.fromTo("#c131 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},80.6);
+tl.to("#c131 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},81.1);
+tl.to("#c131 span",{opacity:0,scale:0.9,duration:0.25},82.75);
+tl.fromTo("#c133 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},83.05);
+tl.to("#c133 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},83.55);
+tl.to("#c133 span",{opacity:0,scale:0.9,duration:0.25},85.95);
+tl.fromTo("#c135 span",{scale:0.3,opacity:0,y:30},{scale:1,opacity:1,y:0,duration:0.45,ease:"back.out(2.4)"},85.85);
+tl.to("#c135 span",{y:-12,duration:1.4,ease:"sine.inOut",yoyo:true,repeat:0},86.35);
+tl.to("#c135 span",{opacity:0,scale:0.9,duration:0.25},88.05);
+tl.fromTo("#endc",{opacity:0},{opacity:1,duration:0.4},88.35);
+tl.fromTo("#endc .ec-a",{y:50,opacity:0},{y:0,opacity:1,duration:0.6,ease:"power3.out"},88.4);
+tl.fromTo("#endc .ec-b",{y:30,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},88.7);
+tl.to("#endc .ec-float",{y:-14,duration:1.0,ease:"sine.inOut",yoyo:true,repeat:1},89.1);
+tl.to("#ov137",{opacity:1,duration:0.7,ease:"power1.in"},89.78);
+tl.fromTo("#cap138 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},4.24);
+tl.fromTo("#cap138 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.24);
+tl.to("#cap138 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},4.46);
+tl.fromTo("#cap138 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.46);
+tl.to("#cap138 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},4.54);
+tl.fromTo("#cap138 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.54);
+tl.fromTo("#cap139 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},4.64);
+tl.fromTo("#cap139 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.64);
+tl.to("#cap139 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},4.76);
+tl.fromTo("#cap139 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.76);
+tl.to("#cap139 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},4.94);
+tl.fromTo("#cap139 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},4.94);
+tl.fromTo("#cap140 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},5.14);
+tl.fromTo("#cap140 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},5.14);
+tl.to("#cap140 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},5.44);
+tl.fromTo("#cap140 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},5.44);
+tl.to("#cap140 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},6.5);
+tl.fromTo("#cap140 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},6.5);
+tl.fromTo("#cap141 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},6.88);
+tl.fromTo("#cap141 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},6.88);
+tl.to("#cap141 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},7.86);
+tl.fromTo("#cap141 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},7.86);
+tl.to("#cap141 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},8.48);
+tl.fromTo("#cap141 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},8.48);
+tl.fromTo("#cap142 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},8.98);
+tl.fromTo("#cap142 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},8.98);
+tl.to("#cap142 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},9.66);
+tl.fromTo("#cap142 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},9.66);
+tl.to("#cap142 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},9.96);
+tl.fromTo("#cap142 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},9.96);
+tl.fromTo("#cap143 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},10.08);
+tl.fromTo("#cap143 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},10.08);
+tl.to("#cap143 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},10.24);
+tl.fromTo("#cap143 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},10.24);
+tl.to("#cap143 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},10.44);
+tl.fromTo("#cap143 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},10.44);
+tl.fromTo("#cap144 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},10.6);
+tl.fromTo("#cap144 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},10.6);
+tl.to("#cap144 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},10.84);
+tl.fromTo("#cap144 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},10.84);
+tl.to("#cap144 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},11.44);
+tl.fromTo("#cap144 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},11.44);
+tl.fromTo("#cap145 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},11.58);
+tl.fromTo("#cap145 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},11.58);
+tl.to("#cap145 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},11.84);
+tl.fromTo("#cap145 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},11.84);
+tl.to("#cap145 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},12.18);
+tl.fromTo("#cap145 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},12.18);
+tl.fromTo("#cap146 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},12.6);
+tl.fromTo("#cap146 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},12.6);
+tl.to("#cap146 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},12.94);
+tl.fromTo("#cap146 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},12.94);
+tl.to("#cap146 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},13.56);
+tl.fromTo("#cap146 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},13.56);
+tl.fromTo("#cap147 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},13.74);
+tl.fromTo("#cap147 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},13.74);
+tl.to("#cap147 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},14.2);
+tl.fromTo("#cap147 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},14.2);
+tl.to("#cap147 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},14.54);
+tl.fromTo("#cap147 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},14.54);
+tl.fromTo("#cap148 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},14.78);
+tl.fromTo("#cap148 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},14.78);
+tl.to("#cap148 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},15.04);
+tl.fromTo("#cap148 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},15.04);
+tl.to("#cap148 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},15.3);
+tl.fromTo("#cap148 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},15.3);
+tl.fromTo("#cap149 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},16.18);
+tl.fromTo("#cap149 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},16.18);
+tl.to("#cap149 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},16.5);
+tl.fromTo("#cap149 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},16.5);
+tl.to("#cap149 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},16.92);
+tl.fromTo("#cap149 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},16.92);
+tl.fromTo("#cap150 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},17.36);
+tl.fromTo("#cap150 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},17.36);
+tl.to("#cap150 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},17.52);
+tl.fromTo("#cap150 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},17.52);
+tl.to("#cap150 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},17.86);
+tl.fromTo("#cap150 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},17.86);
+tl.fromTo("#cap151 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},18.38);
+tl.fromTo("#cap151 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},18.38);
+tl.to("#cap151 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},19.2);
+tl.fromTo("#cap151 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},19.2);
+tl.to("#cap151 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},19.86);
+tl.fromTo("#cap151 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},19.86);
+tl.fromTo("#cap152 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},21.38);
+tl.fromTo("#cap152 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},21.38);
+tl.to("#cap152 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},22.38);
+tl.fromTo("#cap152 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},22.38);
+tl.to("#cap152 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},23.02);
+tl.fromTo("#cap152 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},23.02);
+tl.fromTo("#cap153 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},24.22);
+tl.fromTo("#cap153 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},24.22);
+tl.to("#cap153 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},24.48);
+tl.fromTo("#cap153 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},24.48);
+tl.fromTo("#cap154 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},24.78);
+tl.fromTo("#cap154 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},24.78);
+tl.to("#cap154 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},24.92);
+tl.fromTo("#cap154 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},24.92);
+tl.to("#cap154 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},25.06);
+tl.fromTo("#cap154 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},25.06);
+tl.fromTo("#cap155 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},25.3);
+tl.fromTo("#cap155 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},25.3);
+tl.to("#cap155 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},25.56);
+tl.fromTo("#cap155 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},25.56);
+tl.to("#cap155 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},25.82);
+tl.fromTo("#cap155 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},25.82);
+tl.fromTo("#cap156 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},25.92);
+tl.fromTo("#cap156 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},25.92);
+tl.to("#cap156 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},26.14);
+tl.fromTo("#cap156 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},26.14);
+tl.to("#cap156 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},26.56);
+tl.fromTo("#cap156 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},26.56);
+tl.fromTo("#cap157 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},26.78);
+tl.fromTo("#cap157 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},26.78);
+tl.to("#cap157 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},27.0);
+tl.fromTo("#cap157 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},27.0);
+tl.to("#cap157 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},27.16);
+tl.fromTo("#cap157 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},27.16);
+tl.fromTo("#cap158 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},27.26);
+tl.fromTo("#cap158 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},27.26);
+tl.to("#cap158 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},27.62);
+tl.fromTo("#cap158 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},27.62);
+tl.to("#cap158 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},28.0);
+tl.fromTo("#cap158 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},28.0);
+tl.fromTo("#cap159 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},28.4);
+tl.fromTo("#cap159 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},28.4);
+tl.to("#cap159 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},28.6);
+tl.fromTo("#cap159 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},28.6);
+tl.to("#cap159 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},28.74);
+tl.fromTo("#cap159 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},28.74);
+tl.fromTo("#cap160 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},29.52);
+tl.fromTo("#cap160 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},29.52);
+tl.to("#cap160 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},29.58);
+tl.fromTo("#cap160 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},29.58);
+tl.to("#cap160 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},29.9);
+tl.fromTo("#cap160 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},29.9);
+tl.fromTo("#cap161 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},30.14);
+tl.fromTo("#cap161 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},30.14);
+tl.to("#cap161 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},30.42);
+tl.fromTo("#cap161 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},30.42);
+tl.to("#cap161 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},30.78);
+tl.fromTo("#cap161 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},30.78);
+tl.fromTo("#cap162 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},31.18);
+tl.fromTo("#cap162 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},31.18);
+tl.to("#cap162 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},31.48);
+tl.fromTo("#cap162 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},31.48);
+tl.to("#cap162 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},31.9);
+tl.fromTo("#cap162 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},31.9);
+tl.fromTo("#cap163 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},32.7);
+tl.fromTo("#cap163 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},32.7);
+tl.to("#cap163 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},33.14);
+tl.fromTo("#cap163 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},33.14);
+tl.to("#cap163 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},33.38);
+tl.fromTo("#cap163 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},33.38);
+tl.fromTo("#cap164 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},33.48);
+tl.fromTo("#cap164 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},33.48);
+tl.to("#cap164 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},33.72);
+tl.fromTo("#cap164 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},33.72);
+tl.to("#cap164 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},34.02);
+tl.fromTo("#cap164 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},34.02);
+tl.fromTo("#cap165 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},34.36);
+tl.fromTo("#cap165 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},34.36);
+tl.to("#cap165 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},34.52);
+tl.fromTo("#cap165 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},34.52);
+tl.to("#cap165 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},34.8);
+tl.fromTo("#cap165 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},34.8);
+tl.fromTo("#cap166 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},34.94);
+tl.fromTo("#cap166 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},34.94);
+tl.fromTo("#cap167 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},35.32);
+tl.fromTo("#cap167 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},35.32);
+tl.to("#cap167 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},35.52);
+tl.fromTo("#cap167 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},35.52);
+tl.to("#cap167 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},35.8);
+tl.fromTo("#cap167 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},35.8);
+tl.fromTo("#cap168 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},36.1);
+tl.fromTo("#cap168 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},36.1);
+tl.to("#cap168 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},36.4);
+tl.fromTo("#cap168 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},36.4);
+tl.to("#cap168 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},36.7);
+tl.fromTo("#cap168 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},36.7);
+tl.fromTo("#cap169 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},36.98);
+tl.fromTo("#cap169 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},36.98);
+tl.to("#cap169 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},37.46);
+tl.fromTo("#cap169 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},37.46);
+tl.to("#cap169 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},37.92);
+tl.fromTo("#cap169 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},37.92);
+tl.fromTo("#cap170 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},38.18);
+tl.fromTo("#cap170 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},38.18);
+tl.to("#cap170 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},38.5);
+tl.fromTo("#cap170 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},38.5);
+tl.to("#cap170 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},38.74);
+tl.fromTo("#cap170 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},38.74);
+tl.fromTo("#cap171 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},39.24);
+tl.fromTo("#cap171 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},39.24);
+tl.to("#cap171 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},39.7);
+tl.fromTo("#cap171 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},39.7);
+tl.to("#cap171 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},40.78);
+tl.fromTo("#cap171 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},40.78);
+tl.fromTo("#cap172 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},41.56);
+tl.fromTo("#cap172 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},41.56);
+tl.to("#cap172 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},42.24);
+tl.fromTo("#cap172 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},42.24);
+tl.to("#cap172 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},42.7);
+tl.fromTo("#cap172 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},42.7);
+tl.fromTo("#cap173 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},42.88);
+tl.fromTo("#cap173 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},42.88);
+tl.to("#cap173 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},43.18);
+tl.fromTo("#cap173 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},43.18);
+tl.to("#cap173 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},43.34);
+tl.fromTo("#cap173 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},43.34);
+tl.fromTo("#cap174 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},43.76);
+tl.fromTo("#cap174 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},43.76);
+tl.to("#cap174 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},44.0);
+tl.fromTo("#cap174 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},44.0);
+tl.to("#cap174 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},44.32);
+tl.fromTo("#cap174 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},44.32);
+tl.fromTo("#cap175 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},45.34);
+tl.fromTo("#cap175 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},45.34);
+tl.to("#cap175 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},45.88);
+tl.fromTo("#cap175 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},45.88);
+tl.fromTo("#cap176 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},46.28);
+tl.fromTo("#cap176 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},46.28);
+tl.to("#cap176 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},46.44);
+tl.fromTo("#cap176 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},46.44);
+tl.to("#cap176 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},46.66);
+tl.fromTo("#cap176 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},46.66);
+tl.fromTo("#cap177 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},47.04);
+tl.fromTo("#cap177 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},47.04);
+tl.to("#cap177 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},47.38);
+tl.fromTo("#cap177 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},47.38);
+tl.to("#cap177 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},47.68);
+tl.fromTo("#cap177 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},47.68);
+tl.fromTo("#cap178 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},48.24);
+tl.fromTo("#cap178 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},48.24);
+tl.to("#cap178 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},48.56);
+tl.fromTo("#cap178 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},48.56);
+tl.to("#cap178 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},48.7);
+tl.fromTo("#cap178 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},48.7);
+tl.fromTo("#cap179 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},49.06);
+tl.fromTo("#cap179 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},49.06);
+tl.to("#cap179 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},49.28);
+tl.fromTo("#cap179 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},49.28);
+tl.to("#cap179 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},49.8);
+tl.fromTo("#cap179 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},49.8);
+tl.fromTo("#cap180 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},50.38);
+tl.fromTo("#cap180 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},50.38);
+tl.to("#cap180 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},50.76);
+tl.fromTo("#cap180 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},50.76);
+tl.to("#cap180 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},51.08);
+tl.fromTo("#cap180 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},51.08);
+tl.fromTo("#cap181 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},51.54);
+tl.fromTo("#cap181 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},51.54);
+tl.to("#cap181 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},52.22);
+tl.fromTo("#cap181 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},52.22);
+tl.to("#cap181 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},52.46);
+tl.fromTo("#cap181 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},52.46);
+tl.fromTo("#cap182 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},53.04);
+tl.fromTo("#cap182 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},53.04);
+tl.to("#cap182 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},53.32);
+tl.fromTo("#cap182 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},53.32);
+tl.to("#cap182 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},53.64);
+tl.fromTo("#cap182 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},53.64);
+tl.fromTo("#cap183 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},53.88);
+tl.fromTo("#cap183 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},53.88);
+tl.to("#cap183 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},54.04);
+tl.fromTo("#cap183 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},54.04);
+tl.to("#cap183 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},54.46);
+tl.fromTo("#cap183 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},54.46);
+tl.fromTo("#cap184 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},55.54);
+tl.fromTo("#cap184 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},55.54);
+tl.to("#cap184 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},55.84);
+tl.fromTo("#cap184 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},55.84);
+tl.to("#cap184 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},56.24);
+tl.fromTo("#cap184 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},56.24);
+tl.fromTo("#cap185 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},56.76);
+tl.fromTo("#cap185 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},56.76);
+tl.to("#cap185 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},57.04);
+tl.fromTo("#cap185 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},57.04);
+tl.fromTo("#cap186 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},57.44);
+tl.fromTo("#cap186 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},57.44);
+tl.to("#cap186 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},57.66);
+tl.fromTo("#cap186 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},57.66);
+tl.to("#cap186 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},57.94);
+tl.fromTo("#cap186 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},57.94);
+tl.fromTo("#cap187 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},58.32);
+tl.fromTo("#cap187 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},58.32);
+tl.to("#cap187 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},58.56);
+tl.fromTo("#cap187 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},58.56);
+tl.to("#cap187 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},59.04);
+tl.fromTo("#cap187 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},59.04);
+tl.fromTo("#cap188 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},59.66);
+tl.fromTo("#cap188 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},59.66);
+tl.fromTo("#cap189 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},60.4);
+tl.fromTo("#cap189 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},60.4);
+tl.to("#cap189 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},61.06);
+tl.fromTo("#cap189 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},61.06);
+tl.to("#cap189 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},61.84);
+tl.fromTo("#cap189 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},61.84);
+tl.fromTo("#cap190 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},62.76);
+tl.fromTo("#cap190 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},62.76);
+tl.to("#cap190 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},62.92);
+tl.fromTo("#cap190 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},62.92);
+tl.to("#cap190 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},63.14);
+tl.fromTo("#cap190 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},63.14);
+tl.fromTo("#cap191 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},63.34);
+tl.fromTo("#cap191 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},63.34);
+tl.to("#cap191 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},63.58);
+tl.fromTo("#cap191 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},63.58);
+tl.to("#cap191 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},63.86);
+tl.fromTo("#cap191 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},63.86);
+tl.fromTo("#cap192 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},64.12);
+tl.fromTo("#cap192 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},64.12);
+tl.to("#cap192 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},64.32);
+tl.fromTo("#cap192 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},64.32);
+tl.to("#cap192 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},64.62);
+tl.fromTo("#cap192 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},64.62);
+tl.fromTo("#cap193 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},65.08);
+tl.fromTo("#cap193 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},65.08);
+tl.to("#cap193 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},65.3);
+tl.fromTo("#cap193 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},65.3);
+tl.to("#cap193 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},65.58);
+tl.fromTo("#cap193 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},65.58);
+tl.fromTo("#cap194 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},65.78);
+tl.fromTo("#cap194 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},65.78);
+tl.to("#cap194 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},66.08);
+tl.fromTo("#cap194 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},66.08);
+tl.to("#cap194 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},66.6);
+tl.fromTo("#cap194 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},66.6);
+tl.fromTo("#cap195 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},66.78);
+tl.fromTo("#cap195 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},66.78);
+tl.to("#cap195 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},67.06);
+tl.fromTo("#cap195 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},67.06);
+tl.to("#cap195 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},67.26);
+tl.fromTo("#cap195 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},67.26);
+tl.fromTo("#cap196 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},67.52);
+tl.fromTo("#cap196 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},67.52);
+tl.to("#cap196 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},67.74);
+tl.fromTo("#cap196 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},67.74);
+tl.to("#cap196 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},68.0);
+tl.fromTo("#cap196 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},68.0);
+tl.fromTo("#cap197 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},68.44);
+tl.fromTo("#cap197 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},68.44);
+tl.to("#cap197 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},69.0);
+tl.fromTo("#cap197 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},69.0);
+tl.to("#cap197 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},69.4);
+tl.fromTo("#cap197 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},69.4);
+tl.fromTo("#cap198 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},69.64);
+tl.fromTo("#cap198 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},69.64);
+tl.to("#cap198 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},70.02);
+tl.fromTo("#cap198 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},70.02);
+tl.to("#cap198 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},70.28);
+tl.fromTo("#cap198 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},70.28);
+tl.fromTo("#cap199 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},70.36);
+tl.fromTo("#cap199 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},70.36);
+tl.to("#cap199 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},70.76);
+tl.fromTo("#cap199 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},70.76);
+tl.to("#cap199 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},71.08);
+tl.fromTo("#cap199 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},71.08);
+tl.fromTo("#cap200 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},71.36);
+tl.fromTo("#cap200 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},71.36);
+tl.to("#cap200 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},71.52);
+tl.fromTo("#cap200 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},71.52);
+tl.to("#cap200 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},71.82);
+tl.fromTo("#cap200 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},71.82);
+tl.fromTo("#cap201 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},72.1);
+tl.fromTo("#cap201 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},72.1);
+tl.to("#cap201 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},72.2);
+tl.fromTo("#cap201 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},72.2);
+tl.to("#cap201 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},72.62);
+tl.fromTo("#cap201 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},72.62);
+tl.fromTo("#cap202 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},72.9);
+tl.fromTo("#cap202 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},72.9);
+tl.to("#cap202 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},73.04);
+tl.fromTo("#cap202 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},73.04);
+tl.to("#cap202 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},73.72);
+tl.fromTo("#cap202 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},73.72);
+tl.fromTo("#cap203 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},74.16);
+tl.fromTo("#cap203 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},74.16);
+tl.to("#cap203 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},74.3);
+tl.fromTo("#cap203 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},74.3);
+tl.to("#cap203 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},74.54);
+tl.fromTo("#cap203 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},74.54);
+tl.fromTo("#cap204 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},75.16);
+tl.fromTo("#cap204 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},75.16);
+tl.to("#cap204 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},75.44);
+tl.fromTo("#cap204 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},75.44);
+tl.to("#cap204 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},75.82);
+tl.fromTo("#cap204 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},75.82);
+tl.fromTo("#cap205 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},75.94);
+tl.fromTo("#cap205 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},75.94);
+tl.to("#cap205 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},76.12);
+tl.fromTo("#cap205 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},76.12);
+tl.to("#cap205 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},76.38);
+tl.fromTo("#cap205 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},76.38);
+tl.fromTo("#cap206 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},76.56);
+tl.fromTo("#cap206 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},76.56);
+tl.to("#cap206 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},76.86);
+tl.fromTo("#cap206 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},76.86);
+tl.to("#cap206 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},77.58);
+tl.fromTo("#cap206 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},77.58);
+tl.fromTo("#cap207 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},77.94);
+tl.fromTo("#cap207 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},77.94);
+tl.to("#cap207 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},78.54);
+tl.fromTo("#cap207 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},78.54);
+tl.to("#cap207 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},79.2);
+tl.fromTo("#cap207 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},79.2);
+tl.fromTo("#cap208 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},79.86);
+tl.fromTo("#cap208 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},79.86);
+tl.to("#cap208 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},80.1);
+tl.fromTo("#cap208 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},80.1);
+tl.to("#cap208 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},80.56);
+tl.fromTo("#cap208 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},80.56);
+tl.fromTo("#cap209 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},81.32);
+tl.fromTo("#cap209 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},81.32);
+tl.to("#cap209 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},81.5);
+tl.fromTo("#cap209 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},81.5);
+tl.to("#cap209 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},82.06);
+tl.fromTo("#cap209 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},82.06);
+tl.fromTo("#cap210 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},83.04);
+tl.fromTo("#cap210 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},83.04);
+tl.to("#cap210 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},83.64);
+tl.fromTo("#cap210 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},83.64);
+tl.to("#cap210 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},83.96);
+tl.fromTo("#cap210 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},83.96);
+tl.fromTo("#cap211 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},84.14);
+tl.fromTo("#cap211 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},84.14);
+tl.to("#cap211 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},84.36);
+tl.fromTo("#cap211 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},84.36);
+tl.fromTo("#cap212 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},84.82);
+tl.fromTo("#cap212 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},84.82);
+tl.to("#cap212 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},84.88);
+tl.fromTo("#cap212 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},84.88);
+tl.to("#cap212 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},85.06);
+tl.fromTo("#cap212 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},85.06);
+tl.fromTo("#cap213 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},85.38);
+tl.fromTo("#cap213 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},85.38);
+tl.to("#cap213 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},85.62);
+tl.fromTo("#cap213 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},85.62);
+tl.to("#cap213 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},85.9);
+tl.fromTo("#cap213 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},85.9);
+tl.fromTo("#cap214 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},86.26);
+tl.fromTo("#cap214 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},86.26);
+tl.to("#cap214 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},86.76);
+tl.fromTo("#cap214 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},86.76);
+tl.to("#cap214 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},86.94);
+tl.fromTo("#cap214 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},86.94);
+tl.fromTo("#cap215 p",{y:24,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:0.16,ease:"power2.out"},87.54);
+tl.fromTo("#cap215 span:nth-child(1)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},87.54);
+tl.to("#cap215 span:nth-child(1)",{color:"#ffffff",scale:1,duration:0.1},87.96);
+tl.fromTo("#cap215 span:nth-child(2)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},87.96);
+tl.to("#cap215 span:nth-child(2)",{color:"#ffffff",scale:1,duration:0.1},88.44);
+tl.fromTo("#cap215 span:nth-child(3)",{color:"#ffffff",scale:1},{color:"#FFD54A",scale:1.08,duration:0.08},88.44);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+.hyperframes/
+out/
+assets/*.mp4
+assets/*.wav
+assets/*.m4a
+assets/sfx/
