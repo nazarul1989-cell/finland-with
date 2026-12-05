@@ -7,7 +7,8 @@ import json, html, math, random, sys, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 1080, 1920
-END = 90.5          # composition length (VO is 89.71s + tail)
+VO_DUR = 87.72
+END = 88.5          # composition length (VO + tail)
 words = json.load(open(os.path.join(ROOT, "assets/words.json")))
 
 # ---------------------------------------------------------------- grades
@@ -27,6 +28,14 @@ GRADE = {
     "night": {"adjust": {"exposure": -1.25, "contrast": 0.25, "highlights": -0.4, "shadows": -0.1,
                          "blacks": -0.2, "temperature": -0.55, "tint": 0.05, "saturation": -0.3},
               "details": {"vignette": 0.5, "grain": 0.14}},
+    # real aurora: deepen the sky, richer greens, keep stars clean
+    "aurora": {"adjust": {"exposure": 0.22, "contrast": 0.22, "highlights": -0.1, "shadows": -0.05,
+                          "blacks": -0.18, "temperature": -0.12, "vibrance": 0.35, "saturation": 0.08},
+               "details": {"vignette": 0.35, "grain": 0.12}},
+    # indoor / terminals: warm, contrasty
+    "indoor": {"adjust": {"exposure": 0.02, "contrast": 0.16, "highlights": -0.3, "shadows": 0.2,
+                          "blacks": -0.1, "temperature": 0.1, "vibrance": 0.15},
+               "details": {"vignette": 0.3, "grain": 0.1}},
     # dimmed background for graphic-heavy scenes
     "dim": {"adjust": {"exposure": -0.4, "contrast": 0.1, "highlights": -0.5, "temperature": -0.2,
                        "saturation": -0.35}, "details": {"vignette": 0.45, "grain": 0.1}},
@@ -44,17 +53,17 @@ def shot(src, start, end, mstart, grade, move="push", z=1):
     """Place a footage clip. src: 'hel' (portrait) or 'lap' (landscape, panned)."""
     i = nid("v"); d = round(end - start, 3)
     g = esc(json.dumps(GRADE[grade]))
-    if src == "hel":
+    landscape = src in ("lap", "hk2", "hk3")
+    file = {"hel": "assets/helsinki_slow.mp4", "lap": "assets/lapland_husky.mp4"}.get(src, f"assets/broll/{src}.mp4")
+    if not landscape:
         style = f"left:0;top:0;width:{W}px;height:{H}px;object-fit:cover;"
-        file = "assets/helsinki_slow.mp4"
     else:
         vw = round(H * 1920 / 1080)  # 3413
         style = f"left:{(W - vw)//2}px;top:0;width:{vw}px;height:{H}px;object-fit:cover;"
-        file = "assets/lapland_husky.mp4"
     els.append(f'<video id="{i}" class="clip media" data-start="{start}" data-duration="{d}" '
                f'data-media-start="{mstart}" src="{file}" muted playsinline data-color-grading="{g}" '
                f'style="{style}z-index:{z}"></video>')
-    if src == "lap":
+    if landscape:
         dx = {"left": (900, -900), "right": (-900, 900), "push": (300, -300), "hold": (0, 0)}[move]
         tl.append(f'tl.fromTo("#{i}",{{x:{dx[0]},scale:1.08}},{{x:{dx[1]},scale:1.0,duration:{d},ease:"none"}},{start});')
     else:
@@ -161,158 +170,205 @@ def overlay(start, end, css, z=8):
     els.append(f'<div id="{i}" class="clip" data-start="{start}" data-duration="{round(end-start,3)}" style="{css};z-index:{z}"></div>')
     return i
 
-# ================================================================= TIMELINE
-# --- HOOK 0 - 3.34 : cold open on the question, fast cuts
-shot("lap", 0.0, 1.0, 8.2, "lap", "right", 1)
-shot("hel", 1.0, 2.0, 19.0, "hel", "pull", 1)
-shot("lap", 2.0, 3.36, 1.0, "lap", "left", 1)
-flash(0.0, 0.5); flash(1.0, 0.25); flash(2.0, 0.25)
-sfx("impact", 0.02, 0.7); sfx("swipe", 0.92, 0.5); sfx("swipe", 1.92, 0.5); sfx("riser", 1.8, 0.4)
-els.append('''<div id="hook" class="clip hook" data-start="0" data-duration="3.34" style="z-index:30">
+# ================================================================= TIMELINE (v2: anchored to spoken words)
+def _norm(s): return s.lower().strip(",.?!")
+def at(word, n=1):
+    """start time of the n-th occurrence of a spoken word (prefix match)"""
+    k = 0
+    for w in words:
+        if _norm(w["w"]) == word:
+            k += 1
+            if k == n: return round(w["s"], 3)
+    raise KeyError(f"{word}#{n}")
+def prev_word(word, n=1):
+    k = 0
+    for i, w in enumerate(words):
+        if _norm(w["w"]) == word:
+            k += 1
+            if k == n: return round(words[i-1]["s"], 3)
+def seq(cuts, end, z=1):
+    """cuts: list of (start, clip, media_start, grade, move); each runs to the next start"""
+    ids = []
+    for k, (s, clip, ms, g, mv) in enumerate(cuts):
+        e = cuts[k+1][0] if k + 1 < len(cuts) else end
+        ids.append(shot(clip, s, round(e + 0.02, 3), ms, g, mv, z))
+    return ids
+
+S_INTRO = at("assalamualaikum", 1)
+S1 = at("salji", 1)
+S2 = prev_word("kedua")
+S3 = prev_word("ketiga")
+S4 = prev_word("keempat")
+S5 = prev_word("kelima")
+S6 = at("jadi", 3)
+S_END = at("assalamualaikum", 2)
+
+# --- HOOK: rapid montage of the best moments
+hook_clips = [("au1", 3.0, "aurora"), ("santa", 1.0, "lap"), ("rd1", 2.0, "lap"),
+              ("lap", 8.2, "lap"), ("cath", 1.0, "hel"), ("au2", 1.5, "aurora")]
+step = S_INTRO / len(hook_clips)
+seq([(round(k*step, 3), c, ms, g, "push" if c != "lap" else "right") for k, (c, ms, g) in enumerate(hook_clips)], S_INTRO)
+flash(0.0, 0.5)
+for k in range(1, len(hook_clips)): flash(round(k*step, 3), 0.18, peak=0.5); sfx("swipe", k*step - 0.05, 0.35)
+sfx("impact", 0.02, 0.7); sfx("riser", S_INTRO - 1.6, 0.4)
+els.append(f'''<div id="hook" class="clip hook" data-start="0" data-duration="{S_INTRO}" style="z-index:30">
  <div class="hk-float"><div class="hk-a">FINLAND</div><div class="hk-b">2026</div>
  <div class="hk-c"><span>TAK SAMA</span> MACAM DULU</div></div></div>''')
 tl.append('tl.fromTo("#hook .hk-a",{scale:2.4,opacity:0,filter:"blur(18px)"},{scale:1,opacity:1,filter:"blur(0px)",duration:0.45,ease:"expo.out"},0.02);')
 tl.append('tl.fromTo("#hook .hk-b",{y:120,opacity:0},{y:0,opacity:1,duration:0.5,ease:"back.out(2)"},0.32);')
-tl.append('tl.fromTo("#hook .hk-c",{scaleX:0,opacity:0},{scaleX:1,opacity:1,duration:0.45,ease:"expo.out"},1.98);')
+tl.append(f'tl.fromTo("#hook .hk-c",{{scaleX:0,opacity:0}},{{scaleX:1,opacity:1,duration:0.45,ease:"expo.out"}},{at("tak",2)});')
 tl.append('tl.to("#hook .hk-float",{y:-16,duration:1.2,ease:"sine.inOut",yoyo:true,repeat:1},0.5);')
-tl.append('tl.to("#hook",{scale:1.25,opacity:0,filter:"blur(12px)",duration:0.3,ease:"power2.in"},3.06);')
+tl.append(f'tl.to("#hook",{{scale:1.25,opacity:0,filter:"blur(12px)",duration:0.3,ease:"power2.in"}},{S_INTRO-0.28});')
 
-# --- INTRO 3.34 - 9.66 : greeting + floating title card
-shot("hel", 3.34, 9.68, 0.5, "hel", "push", 1)
-flash(3.34, 0.4); leak(3.4, 1.4)
-sfx("impact", 3.34, 0.55); sfx("shimmer", 3.5, 0.3)
-els.append('''<div id="title" class="clip titlecard" data-start="3.6" data-duration="5.9" style="z-index:30">
+# --- INTRO
+seq([(S_INTRO, "hel", 0.5, "hel", "push"), (at("finland", 2), "pl1", 3.5, "hel", "push"),
+     (at("tahun-tahun"), "sn3", 0.5, "lap", "push")], S1)
+flash(S_INTRO, 0.4); leak(S_INTRO + 0.06, 1.4); sfx("swipe", at("finland", 2) - 0.05, 0.35)
+sfx("impact", S_INTRO, 0.55); sfx("shimmer", S_INTRO + 0.16, 0.3)
+els.append(f'''<div id="title" class="clip titlecard" data-start="{S_INTRO+0.26}" data-duration="{round(S1-S_INTRO-0.2,3)}" style="z-index:30">
  <div class="tc-float"><div class="tc-kicker">PERBEZAAN</div><div class="tc-big"><em>5</em> PERKARA</div>
  <div class="tc-sub">FINLAND <b>2026</b> vs DULU</div><div class="tc-line"></div></div></div>''')
-tl.append('tl.fromTo("#title .tc-kicker",{y:40,opacity:0,scaleX:1.4},{y:0,opacity:1,scaleX:1,duration:0.7,ease:"power3.out"},3.6);')
-tl.append('tl.fromTo("#title .tc-big",{y:90,opacity:0,scale:0.8},{y:0,opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)"},3.75);')
-tl.append('tl.fromTo("#title .tc-sub",{y:40,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},4.0);')
-tl.append('tl.fromTo("#title .tc-line",{scaleX:0},{scaleX:1,duration:0.8,ease:"expo.out"},4.1);')
-tl.append('tl.to("#title .tc-float",{y:-22,rotation:0.8,duration:1.7,ease:"sine.inOut",yoyo:true,repeat:2},4.3);')
-tl.append('tl.to("#title",{opacity:0,y:-60,duration:0.35,ease:"power2.in"},9.15);')
+t0 = S_INTRO + 0.26
+tl.append(f'tl.fromTo("#title .tc-kicker",{{y:40,opacity:0,scaleX:1.4}},{{y:0,opacity:1,scaleX:1,duration:0.7,ease:"power3.out"}},{t0});')
+tl.append(f'tl.fromTo("#title .tc-big",{{y:90,opacity:0,scale:0.8}},{{y:0,opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)"}},{t0+0.15});')
+tl.append(f'tl.fromTo("#title .tc-sub",{{y:40,opacity:0}},{{y:0,opacity:1,duration:0.5,ease:"power3.out"}},{t0+0.4});')
+tl.append(f'tl.fromTo("#title .tc-line",{{scaleX:0}},{{scaleX:1,duration:0.8,ease:"expo.out"}},{t0+0.5});')
+tl.append(f'tl.to("#title .tc-float",{{y:-22,rotation:0.8,duration:1.7,ease:"sine.inOut",yoyo:true,repeat:2}},{t0+0.7});')
+tl.append(f'tl.to("#title",{{opacity:0,y:-60,duration:0.35,ease:"power2.in"}},{S1-0.5});')
 
-# --- P1 SALJI 9.66 - 24.22
-shot("lap", 9.66, 10.84, 0.2, "lap", "push", 1)
-shot("hel", 10.84, 14.20, 6.0, "hel", "push", 1)      # sunny, no snow -> "jangan ingat seluruh Finland berputih"
-shot("lap", 14.20, 17.86, 0.0, "lap", "left", 1)
-shot("lap", 17.86, 24.24, 5.5, "lap", "right", 1)
-flash(9.66, 0.35); flash(10.84, 0.2); flash(14.2, 0.2); flash(17.86, 0.2)
-sfx("swipe", 10.8, 0.4); sfx("swipe", 14.15, 0.4); sfx("swipe", 17.8, 0.4)
-header("01", "SALJI TAK SAMA<br>MACAM DULU", 9.66, 24.1, "#9fe7ff")
-snow(9.66, 10.9); snow(14.2, 24.2)
-chip("☀️ Bukan semua tempat <b>putih</b>", 11.2, 14.1, 1000)
-chip("🌡️ CLIMATE CHANGE", 16.15, 19.8, 1000, "chip warn")
-pin("ROVANIEMI", "Lapland · Finland", 21.3, 24.0)
+# --- P1 SALJI
+seq([(S1, "sn1", 1.0, "lap", "push"), (at("korang", 3), "street", 0.5, "hel", "push"),
+     (at("confirm"), "sib", 0.5, "hel", "pull"), (at("sekarang", 2), "sn2", 1.0, "lap", "push"),
+     (at("climate"), "hk3", 0.0, "lap", "left"), (at("terutamanya"), "lap", 0.0, "lap", "right"),
+     (at("rovaniemi", 1), "rd4", 0.5, "lap", "push")], S2)
+flash(S1, 0.35)
+for w_, n_ in [("korang", 3), ("confirm", 1), ("sekarang", 2), ("climate", 1), ("terutamanya", 1), ("rovaniemi", 1)]:
+    sfx("swipe", at(w_, n_) - 0.05, 0.3)
+header("01", "SALJI TAK SAMA<br>MACAM DULU", S1, S2 - 0.1, "#9fe7ff")
+snow(S1, at("korang", 3)); snow(at("sekarang", 2), S2)
+chip("☀️ Bukan semua tempat <b>putih</b>", at("jangan"), at("sekarang", 2) - 0.1, 1000)
+chip("🌡️ CLIMATE CHANGE", at("climate"), at("terutamanya") + 1.0, 1000, "chip warn")
+pin("ROVANIEMI", "Lapland · Finland", at("rovaniemi", 1), S2 - 0.1)
 
-# --- P2 NORTHERN LIGHTS 24.22 - 34.80
-shot("lap", 24.22, 34.82, 0.0, "night", "push", 1)
-stars(24.22, 34.8); aurora(24.3, 34.8)
-overlay(24.22, 34.8, "background:linear-gradient(180deg,rgba(4,10,30,0.55) 0%,rgba(4,10,30,0) 55%)", 4)
-flash(24.22, 0.4, "#7affd0", 0.5)
-sfx("shimmer", 24.3, 0.45); sfx("shimmer", 26.5, 0.3)
-header("02", "NORTHERN LIGHTS<br>MASIH ADA", 24.22, 34.7, "#5cffc8")
-chip("✅ Aurora masih ada!", 26.6, 28.0, 1000, "chip ok")
-chip("🌌 Fenomena <b>alam</b>", 28.4, 31.1, 1000)
-chip("💳 Bayar ≠ <b>dijamin</b> nampak", 31.3, 34.6, 1000, "chip warn")
+# --- P2 NORTHERN LIGHTS (real aurora footage)
+seq([(S2, "au4", 0.5, "aurora", "push"), (at("aurora", 1), "au1", 3.0, "aurora", "pull"),
+     (at("cuma", 1), "au2", 1.5, "aurora", "push"), (at("aurora", 2), "au1", 17.0, "aurora", "push"),
+     (at("dia", 1), "au3", 2.0, "aurora", "push"), (at("bayar"), "au1", 41.0, "aurora", "pull")], S3)
+stars(S2, S3, 40)
+flash(S2, 0.45, "#7affd0", 0.5)
+sfx("shimmer", S2 + 0.1, 0.45); sfx("shimmer", at("aurora", 1), 0.3); sfx("shimmer", at("aurora", 2), 0.25)
+for w_, n_ in [("cuma", 1), ("dia", 1), ("bayar", 1)]: sfx("swipe", at(w_, n_) - 0.05, 0.22)
+header("02", "NORTHERN LIGHTS<br>MASIH ADA", S2, S3 - 0.1, "#5cffc8")
+chip("✅ Aurora masih ada!", at("aurora", 1), at("cuma", 1) - 0.1, 1000, "chip ok")
+chip("🌌 Fenomena <b>alam</b>", at("cuma", 1) + 0.3, at("dia", 1) - 0.05, 1000)
+chip("💳 Bayar ≠ <b>dijamin</b> nampak", at("bayar") - 0.3, S3 - 0.15, 1000, "chip warn")
 
-# --- P3 PELANCONG 34.80 - 45.34
-shot("hel", 34.80, 39.70, 12.0, "hel", "push", 1)
-shot("lap", 39.70, 45.36, 7.6, "lap", "right", 1)
-flash(34.8, 0.35); flash(39.7, 0.2); sfx("swipe", 39.65, 0.4)
-header("03", "PELANCONG<br>SEMAKIN RAMAI", 34.80, 45.2, "#ffb36b")
-# crowd meter: people icons filling up
-crowd_id = "crowd"
+# --- P3 PELANCONG
+seq([(S3, "cr1", 0.0, "lap", "push"), (at("ini", 1), "cr2", 0.0, "indoor", "push"),
+     (at("finland", 4), "cr4", 1.0, "indoor", "push"), (at("rovaniemi", 2), "huts", 1.0, "lap", "push"),
+     (at("rebutan"), "cr3", 0.5, "indoor", "push"), (at("especially", 2), "santa", 0.0, "lap", "pull")], S4)
+flash(S3, 0.35)
+for w_, n_ in [("ini", 1), ("finland", 4), ("rovaniemi", 2), ("rebutan", 1), ("especially", 2)]: sfx("swipe", at(w_, n_) - 0.05, 0.3)
+header("03", "PELANCONG<br>SEMAKIN RAMAI", S3, S4 - 0.1, "#ffb36b")
 icons = "".join('<i></i>' for _ in range(12))
-els.append(f'<div id="{crowd_id}" class="clip crowd" data-start="36.1" data-duration="3.5" style="z-index:31"><div class="cr-label">CONCERN UTAMA</div><div class="cr-row">{icons}</div></div>')
-tl.append('tl.fromTo("#crowd",{opacity:0,y:40},{opacity:1,y:0,duration:0.4,ease:"power3.out"},36.1);')
+c0 = at("ini", 1)
+els.append(f'<div id="crowd" class="clip crowd" data-start="{c0}" data-duration="{round(at("finland",4)-c0+0.3,3)}" style="z-index:31"><div class="cr-label">CONCERN UTAMA</div><div class="cr-row">{icons}</div></div>')
+tl.append(f'tl.fromTo("#crowd",{{opacity:0,y:40}},{{opacity:1,y:0,duration:0.4,ease:"power3.out"}},{c0});')
 for k in range(12):
-    t = 36.4 + k*0.14
-    tl.append(f'tl.fromTo("#crowd i:nth-child({k+1})",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:0.25,ease:"back.out(3)"}},{t:.2f});')
-    sfx("tick", t, 0.35)
-tl.append('tl.to("#crowd",{opacity:0,duration:0.3},39.3);')
-pin("ROVANIEMI", "Rebutan pelancong dunia", 39.75, 43.2)
-chip("🎄 Paling sesak: <b>CHRISTMAS</b>", 43.3, 45.2, 1000, "chip warn")
+    t = c0 + 0.25 + k*0.07
+    tl.append(f'tl.fromTo("#crowd i:nth-child({k+1})",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:0.22,ease:"back.out(3)"}},{t:.2f});')
+    sfx("tick", t, 0.3)
+tl.append(f'tl.to("#crowd",{{opacity:0,duration:0.3}},{at("finland",4)});')
+pin("ROVANIEMI", "Rebutan pelancong dunia", at("rovaniemi", 2), at("especially", 2) - 0.1)
+chip("🎄 Paling sesak: <b>CHRISTMAS</b>", at("especially", 2) + 0.2, S4 - 0.1, 1000, "chip warn")
 
-# --- P4 PENERBANGAN 45.34 - 56.76 : route-map motion design over dimmed footage
-shot("hel", 45.34, 56.78, 20.0, "dim", "push", 1)
-overlay(45.34, 56.76, "background:radial-gradient(ellipse at 50% 60%,rgba(10,30,60,0.35),rgba(3,8,20,0.85))", 4)
-flash(45.34, 0.35)
-header("04", "PILIHAN PENERBANGAN<br>SEMAKIN BANYAK", 45.34, 56.6, "#7fb8ff")
+# --- P4 PENERBANGAN
+seq([(S4, "ap", 0.5, "indoor", "push"), (at("musim", 1), "pl2", 0.5, "dim", "push"),
+     (at("mengumumkan"), "pl3", 1.0, "dim", "push"), (at("berbanding", 2), "pl1", 4.5, "hel", "push"),
+     (at("jadi", 1), "sn3", 1.0, "lap", "pull")], S5)
+flash(S4, 0.35)
+for w_, n_ in [("musim", 1), ("mengumumkan", 1), ("berbanding", 2), ("jadi", 1)]: sfx("swipe", at(w_, n_) - 0.05, 0.3)
+header("04", "PILIHAN PENERBANGAN<br>SEMAKIN BANYAK", S4, S5 - 0.1, "#7fb8ff")
 routes = [(-80, 1500), (60, 1180), (1140, 1240), (1000, 1560), (180, 1720), (900, 1780)]
 dest = (560, 980)
 paths = ""
 for k, (x, y) in enumerate(routes):
     cx, cy = (x + dest[0]) / 2 + (-180 if x < 540 else 180), min(y, dest[1]) - 260
     paths += f'<path id="rt{k}" d="M{x},{y} Q{cx:.0f},{cy:.0f} {dest[0]},{dest[1]}" />'
-els.append(f'''<div id="map" class="clip map" data-start="45.6" data-duration="11.1" style="z-index:12">
+m0, m1 = at("musim", 1), at("berbanding", 2)
+els.append(f'''<div id="map" class="clip map" data-start="{m0}" data-duration="{round(m1-m0,3)}" style="z-index:12">
 <svg width="{W}" height="{H}" viewBox="0 0 {W} {H}"><g class="routes">{paths}</g>
 <circle cx="{dest[0]}" cy="{dest[1]}" r="16" class="hub"/><circle cx="{dest[0]}" cy="{dest[1]}" r="16" class="hub-ring"/></svg>
 <div class="plane" id="plane">✈</div></div>''')
-tl.append('tl.fromTo("#map",{opacity:0},{opacity:1,duration:0.5},45.6);')
+tl.append(f'tl.fromTo("#map",{{opacity:0}},{{opacity:1,duration:0.4}},{m0});')
 for k in range(len(routes)):
-    t = 46.1 + k*0.55
-    tl.append(f'tl.fromTo("#rt{k}",{{strokeDashoffset:1400}},{{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"}},{t:.2f});')
-    sfx("swipe", t, 0.18)
-tl.append('tl.fromTo("#map .hub-ring",{attr:{r:16},opacity:0.9},{attr:{r:90},opacity:0,duration:1.3,ease:"power2.out",repeat:7},46.4);')
-tl.append(f'tl.fromTo("#plane",{{x:{routes[1][0]},y:{routes[1][1]-40},rotation:-30,opacity:0}},{{x:{dest[0]-40},y:{dest[1]-70},rotation:20,opacity:1,duration:2.2,ease:"power1.inOut"}},47.0);')
-tl.append(f'tl.to("#plane",{{x:{W+100},y:{dest[1]-400},rotation:-20,duration:1.8,ease:"power2.in"}},49.6);')
-tl.append('tl.to("#map",{opacity:0,duration:0.4},56.3);')
-chip("MUSIM <b>2026/27</b>", 47.5, 49.6, 1240)
-# big counter 0 -> 31 (from the VO "31 laluan baru")
-els.append('<div id="count" class="clip counter" data-start="49.7" data-duration="3.2" style="z-index:31"><div class="ct-num"><span id="ctv">31</span></div><div class="ct-lab">LALUAN BARU</div></div>')
-tl.append('tl.fromTo("#count",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.45,ease:"back.out(2)"},49.7);')
-tl.append('tl.fromTo("#ctv",{innerText:0},{innerText:31,duration:1.0,ease:"power2.out",snap:{innerText:1}},49.75);')
-tl.append('tl.to("#count",{y:-14,duration:0.9,ease:"sine.inOut",yoyo:true,repeat:1},50.6);')
-tl.append('tl.to("#count",{opacity:0,duration:0.3},52.6);')
-for k in range(8): sfx("tick", 49.75 + k*0.11, 0.3)
-sfx("impact", 50.75, 0.3)
-pin("LAPLAND", "Lebih mudah untuk sampai", 55.4, 56.6, 1040)
+    t = m0 + 0.2 + k*0.4
+    tl.append(f'tl.fromTo("#rt{k}",{{strokeDashoffset:1400}},{{strokeDashoffset:0,duration:1.0,ease:"power2.inOut"}},{t:.2f});')
+tl.append(f'tl.fromTo("#map .hub-ring",{{attr:{{r:16}},opacity:0.9}},{{attr:{{r:90}},opacity:0,duration:1.3,ease:"power2.out",repeat:{int((m1-m0)/1.3)}}},{m0+0.4});')
+tl.append(f'tl.fromTo("#plane",{{x:{routes[1][0]},y:{routes[1][1]-40},rotation:-30,opacity:0}},{{x:{dest[0]-40},y:{dest[1]-70},rotation:20,opacity:1,duration:1.8,ease:"power1.inOut"}},{m0+0.3});')
+tl.append(f'tl.to("#plane",{{x:{W+100},y:{dest[1]-400},rotation:-20,duration:1.4,ease:"power2.in"}},{m0+2.2});')
+tl.append(f'tl.to("#map",{{opacity:0,duration:0.4}},{m1-0.4});')
+chip("MUSIM <b>2026/27</b>", at("musim", 1) + 0.2, at("mengumumkan") - 0.1, 1240)
+c1 = at("31")
+els.append(f'<div id="count" class="clip counter" data-start="{c1-0.1}" data-duration="{round(m1-c1+0.1,3)}" style="z-index:31"><div class="ct-num"><span id="ctv">31</span></div><div class="ct-lab">LALUAN BARU</div></div>')
+tl.append(f'tl.fromTo("#count",{{opacity:0,scale:0.6}},{{opacity:1,scale:1,duration:0.45,ease:"back.out(2)"}},{c1-0.1});')
+tl.append(f'tl.fromTo("#ctv",{{innerText:0}},{{innerText:31,duration:0.9,ease:"power2.out",snap:{{innerText:1}}}},{c1-0.05});')
+tl.append(f'tl.to("#count",{{opacity:0,duration:0.3}},{m1-0.3});')
+for k in range(8): sfx("tick", c1 - 0.05 + k*0.1, 0.3)
+sfx("impact", c1 + 0.85, 0.3)
+pin("LAPLAND", "Lebih mudah untuk sampai", at("lapland"), S5 - 0.1, 1040)
 
-# --- P5 PENGALAMAN 56.76 - 70.28
-shot("lap", 56.76, 63.90, 6.0, "lap", "left", 1)
-shot("hel", 63.90, 70.30, 2.0, "hel", "push", 1)
-flash(56.76, 0.35); flash(63.9, 0.2); sfx("swipe", 63.85, 0.4)
-header("05", "PENGALAMAN WINTER<br>TETAP LUAR BIASA", 56.76, 70.1, "#FFC94A")
-items = [("🐺", "Husky Safari", 59.04), ("🦌", "Reindeer Sledge", 60.40), ("🛷", "Snowmobile", 61.84),
-         ("✨", "Glass Igloo", 62.76), ("🎅", "Santa Village", 63.34)]
-lis = "".join(f'<li><span class="ic">{e}</span>{t}</li>' for e, t, _ in items)
-els.append(f'<ul id="list" class="clip xlist" data-start="58.9" data-duration="7.0" style="z-index:31">{lis}</ul>')
-for k, (_, _, t) in enumerate(items):
-    tl.append(f'tl.fromTo("#list li:nth-child({k+1})",{{x:-260,opacity:0}},{{x:0,opacity:1,duration:0.45,ease:"back.out(1.8)"}},{t});')
-    sfx("pop", t, 0.55)
-tl.append('tl.to("#list",{y:-14,duration:1.3,ease:"sine.inOut",yoyo:true,repeat:3},60.2);')
-tl.append('tl.to("#list li",{x:220,opacity:0,duration:0.3,stagger:0.05,ease:"power2.in"},65.55);')
-chip("RUGI KALAU TAK PERGI!", 66.1, 69.9, 980, "chip big")
-sfx("impact", 66.1, 0.4)
+# --- P5 PENGALAMAN: each activity gets its own shot + floating tag
+seq([(S5, "hk2", 0.0, "lap", "left"), (at("husky"), "lap", 3.0, "lap", "right"),
+     (at("reindeer"), "rd1", 1.0, "lap", "push"), (at("snowmobile"), "hk2", 4.5, "lap", "right"),
+     (at("glass"), "sn1", 3.0, "lap", "push"), (at("santa"), "santa", 1.2, "lap", "pull"),
+     (at("tarikan"), "rd3", 2.0, "lap", "push"), (at("rugi"), "fi1", 0.5, "indoor", "push"),
+     (at("perasaan"), "au4", 6.0, "aurora", "push")], S6)
+flash(S5, 0.35)
+items = [("🐺", "HUSKY SAFARI", "husky"), ("🦌", "REINDEER SLEDGE", "reindeer"), ("🛷", "SNOWMOBILE", "snowmobile"),
+         ("✨", "GLASS IGLOO", "glass"), ("🎅", "SANTA CLAUS VILLAGE", "santa")]
+for k, (e, t, w_) in enumerate(items):
+    s = at(w_); nx = at(items[k+1][2]) if k + 1 < len(items) else at("tarikan")
+    chip(f"{e} {t}", s, round(nx, 3), 980, "chip tag")
+    sfx("swipe", s - 0.05, 0.3)
+for w_, n_ in [("tarikan", 1), ("rugi", 1), ("perasaan", 1)]: sfx("swipe", at(w_, n_) - 0.05, 0.3)
+header("05", "PENGALAMAN WINTER<br>TETAP LUAR BIASA", S5, S6 - 0.1, "#FFC94A")
+chip("RUGI KALAU TAK PERGI!", at("rugi"), at("perasaan") + 0.6, 980, "chip big")
+sfx("impact", at("rugi"), 0.4); sfx("shimmer", at("perasaan"), 0.3)
 
-# --- OUTRO 70.28 - 90.5
-shot("hel", 70.28, 80.50, 14.0, "hel", "push", 1)
-shot("lap", 80.50, 86.26, 2.5, "lap", "right", 1)
-shot("hel", 86.26, END, 23.5, "hel", "pull", 1)
-flash(70.28, 0.4); leak(70.3, 1.5); flash(80.5, 0.2); flash(86.26, 0.25)
-sfx("riser", 69.0, 0.35); sfx("swipe", 80.45, 0.4); sfx("swipe", 86.2, 0.4)
-els.append('''<div id="q" class="clip question" data-start="70.36" data-duration="9.9" style="z-index:30">
+# --- OUTRO
+seq([(S6, "park", 2.0, "hel", "push"), (at("jawapan"), "au2", 8.0, "aurora", "pull"),
+     (at("cuma", 2), "rd2", 2.0, "lap", "push"), (at("rovaniemi", 3), "santa", 3.0, "lap", "push"),
+     (at("bolehlah"), "rd2", 9.0, "lap", "push"), (at("sebelum"), "cr1", 3.0, "lap", "push"),
+     (at("ramai", 3), "cr4", 5.0, "indoor", "push"), (at("sampai", 2), "cath", 1.5, "hel", "pull"),
+     (S_END, "hel", 23.0, "hel", "pull")], END)
+flash(S6, 0.4); leak(S6 + 0.02, 1.5)
+for w_, n_ in [("jawapan", 1), ("cuma", 2), ("rovaniemi", 3), ("bolehlah", 1), ("sebelum", 1), ("ramai", 3), ("sampai", 2)]:
+    sfx("swipe", at(w_, n_) - 0.05, 0.3)
+sfx("riser", S6 - 1.3, 0.35)
+q0, q1 = at("persoalannya"), at("cuma", 2)
+els.append(f'''<div id="q" class="clip question" data-start="{q0}" data-duration="{round(q1-q0,3)}" style="z-index:30">
  <div class="q-float"><div class="q-a">BERBALOI LAGI KE?</div><div class="q-b">FINLAND <b>2026</b></div>
  <div id="stamp" class="stamp">MASIH BERBALOI ✓</div></div></div>''')
-tl.append('tl.fromTo("#q .q-a",{y:80,opacity:0,rotation:-3},{y:0,opacity:1,rotation:0,duration:0.55,ease:"back.out(2)"},70.36);')
-tl.append('tl.fromTo("#q .q-b",{y:40,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},70.6);')
-tl.append('tl.fromTo("#stamp",{scale:3,opacity:0,rotation:-14},{scale:1,opacity:1,rotation:-6,duration:0.35,ease:"power4.in"},74.3);')
-tl.append('tl.to("#q .q-float",{y:-20,rotation:0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:5},71.0);')
-tl.append('tl.to("#q",{opacity:0,y:-60,duration:0.35},79.9);')
-sfx("whoosh", 70.1, 0.35); sfx("impact", 74.62, 0.65)
-chip("❄️ Rasai winter sebenar <b>sekarang</b>", 80.6, 83.0, 980)
-chip("⚠️ Sebelum <b>FULLY BOOKED</b>", 83.05, 86.2, 980, "chip warn")
-chip("👥 Terlalu crowded", 85.85, 88.3, 1130, "chip", None)
-# end card
-els.append('''<div id="endc" class="clip endcard" data-start="88.35" data-duration="2.15" style="z-index:35">
+st = at("masih", 4)
+tl.append(f'tl.fromTo("#q .q-a",{{y:80,opacity:0,rotation:-3}},{{y:0,opacity:1,rotation:0,duration:0.55,ease:"back.out(2)"}},{q0});')
+tl.append(f'tl.fromTo("#q .q-b",{{y:40,opacity:0}},{{y:0,opacity:1,duration:0.5,ease:"power3.out"}},{q0+0.25});')
+tl.append(f'tl.fromTo("#stamp",{{scale:3,opacity:0,rotation:-14}},{{scale:1,opacity:1,rotation:-6,duration:0.35,ease:"power4.in"}},{st});')
+tl.append(f'tl.to("#q .q-float",{{y:-20,rotation:0.6,duration:1.6,ease:"sine.inOut",yoyo:true,repeat:2}},{q0+0.6});')
+tl.append(f'tl.to("#q",{{opacity:0,y:-60,duration:0.3}},{q1-0.3});')
+sfx("whoosh", q0 - 0.2, 0.35); sfx("impact", st + 0.32, 0.65)
+chip("❄️ Rasai winter sebenar <b>sekarang</b>", at("bolehlah"), at("sebelum") - 0.05, 980)
+chip("⚠️ Sebelum <b>FULLY BOOKED</b>", at("sebelum"), at("sampai", 2) - 0.05, 980, "chip warn")
+chip("👥 Terlalu crowded", at("crowded"), S_END - 0.2, 1130, "chip", None)
+els.append(f'''<div id="endc" class="clip endcard" data-start="{S_END-0.1}" data-duration="{round(END-S_END+0.1,3)}" style="z-index:35">
  <div class="ec-float"><div class="ec-a">Assalamualaikum</div><div class="ec-b">FOLLOW UNTUK TIPS FINLAND ❄️</div></div></div>''')
-tl.append('tl.fromTo("#endc",{opacity:0},{opacity:1,duration:0.4},88.35);')
-tl.append('tl.fromTo("#endc .ec-a",{y:50,opacity:0},{y:0,opacity:1,duration:0.6,ease:"power3.out"},88.4);')
-tl.append('tl.fromTo("#endc .ec-b",{y:30,opacity:0},{y:0,opacity:1,duration:0.5,ease:"power3.out"},88.7);')
-tl.append('tl.to("#endc .ec-float",{y:-14,duration:1.0,ease:"sine.inOut",yoyo:true,repeat:1},89.1);')
-sfx("ding", 88.4, 0.3)
-fade = overlay(89.75, END, "background:#000;opacity:0", 50)
-tl.append(f'tl.to("#{fade}",{{opacity:1,duration:0.7,ease:"power1.in"}},89.78);')
+tl.append(f'tl.fromTo("#endc",{{opacity:0}},{{opacity:1,duration:0.4}},{S_END-0.1});')
+tl.append(f'tl.fromTo("#endc .ec-a",{{y:50,opacity:0}},{{y:0,opacity:1,duration:0.6,ease:"power3.out"}},{S_END});')
+tl.append(f'tl.fromTo("#endc .ec-b",{{y:30,opacity:0}},{{y:0,opacity:1,duration:0.5,ease:"power3.out"}},{S_END+0.3});')
+tl.append(f'tl.to("#endc .ec-float",{{y:-14,duration:0.9,ease:"sine.inOut",yoyo:true,repeat:1}},{S_END+0.7});')
+sfx("ding", S_END, 0.3)
+fade = overlay(END - 0.75, END, "background:#000;opacity:0", 50)
+tl.append(f'tl.to("#{fade}",{{opacity:1,duration:0.7,ease:"power1.in"}},{END-0.72});')
 
 # ---------------------------------------------------------------- captions
 groups, cur = [], []
@@ -321,12 +377,12 @@ for k, w in enumerate(words):
         groups.append(cur); cur = []
     cur.append(w)
 if cur: groups.append(cur)
-HIDE_CAPS = [(0, 3.34), (88.3, 99)]   # hook already shouts the line on screen
+HIDE_CAPS = [(0, S_INTRO), (S_END - 0.15, 999)]   # hook already shouts the line on screen
 for gi, g in enumerate(groups):
     s = g[0]["s"]
     e = groups[gi+1][0]["s"] if gi + 1 < len(groups) else g[-1]["e"] + 0.6
     e = min(e, g[-1]["e"] + 0.7)
-    if s < 88.3: e = min(e, 88.3)
+    if s < S_END - 0.15: e = min(e, S_END - 0.15)
     if any(a <= s < b for a, b in HIDE_CAPS): continue
     i = nid("cap")
     spans = "".join(f'<span>{esc(w["w"].rstrip(",."))}</span>' for w in g)
@@ -338,7 +394,7 @@ for gi, g in enumerate(groups):
             tl.append(f'tl.to("#{i} span:nth-child({k+1})",{{color:"#ffffff",scale:1,duration:0.1}},{round(g[k+1]["s"],3)});')
 
 # ---------------------------------------------------------------- audio beds
-els.append(f'<audio id="vo" data-start="0" data-duration="89.75" src="assets/vo_podcast.wav" data-volume="1"></audio>')
+els.append(f'<audio id="vo" data-start="0" data-duration="{VO_DUR}" src="assets/vo_podcast.wav" data-volume="1"></audio>')
 els.append(f'<audio id="bed" data-start="0" data-duration="{END}" src="assets/pad_bed.m4a" data-volume="0.55" data-fade-in="1.5" data-fade-out="2"></audio>')
 
 # ---------------------------------------------------------------- write

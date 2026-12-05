@@ -100,3 +100,7 @@ video.clip { will-change:transform; transform-origin:50% 50%; }
   text-shadow:0 0 2px #000, 0 4px 0 rgba(0,0,0,0.55), 0 8px 30px rgba(0,0,0,0.75); }
 .cap p { display:flex; flex-wrap:wrap; justify-content:center; column-gap:24px; }
 .cap span { display:inline-block; }
+
+/* activity tag (P5) */
+.chip.tag span { font-weight:900; font-size:66px; letter-spacing:0.02em; padding:24px 44px; border-radius:24px;
+  background:rgba(8,14,26,0.72); color:#fff; border:3px solid rgba(255,201,74,0.85); backdrop-filter:blur(10px); }
