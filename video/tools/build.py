@@ -204,7 +204,7 @@ S6 = at("jadi", 3)
 S_END = at("assalamualaikum", 2)
 
 # --- HOOK: rapid montage of the best moments
-hook_clips = [("au1", 3.0, "aurora"), ("santa", 1.0, "lap"), ("rd1", 2.0, "lap"),
+hook_clips = [("au1", 3.0, "aurora"), ("santa", 3.8, "lap"), ("rd1", 2.0, "lap"),
               ("lap", 8.2, "lap"), ("cath", 1.0, "hel"), ("au2", 1.5, "aurora")]
 step = S_INTRO / len(hook_clips)
 seq([(round(k*step, 3), c, ms, g, "push" if c != "lap" else "right") for k, (c, ms, g) in enumerate(hook_clips)], S_INTRO)
@@ -264,9 +264,9 @@ chip("🌌 Fenomena <b>alam</b>", at("cuma", 1) + 0.3, at("dia", 1) - 0.05, 1000
 chip("💳 Bayar ≠ <b>dijamin</b> nampak", at("bayar") - 0.3, S3 - 0.15, 1000, "chip warn")
 
 # --- P3 PELANCONG
-seq([(S3, "cr1", 0.0, "lap", "push"), (at("ini", 1), "cr2", 0.0, "indoor", "push"),
-     (at("finland", 4), "cr4", 1.0, "indoor", "push"), (at("rovaniemi", 2), "huts", 1.0, "lap", "push"),
-     (at("rebutan"), "cr3", 0.5, "indoor", "push"), (at("especially", 2), "santa", 0.0, "lap", "pull")], S4)
+seq([(S3, "cr4", 0.5, "indoor", "push"), (at("ini", 1), "term", 3.5, "hel", "push"),
+     (at("finland", 4), "rd2", 6.0, "lap", "push"), (at("rovaniemi", 2), "huts", 1.0, "lap", "push"),
+     (at("rebutan"), "rd3", 8.0, "lap", "push"), (at("especially", 2), "santa", 3.0, "lap", "pull")], S4)
 flash(S3, 0.35)
 for w_, n_ in [("ini", 1), ("finland", 4), ("rovaniemi", 2), ("rebutan", 1), ("especially", 2)]: sfx("swipe", at(w_, n_) - 0.05, 0.3)
 header("03", "PELANCONG<br>SEMAKIN RAMAI", S3, S4 - 0.1, "#ffb36b")
@@ -321,7 +321,7 @@ pin("LAPLAND", "Lebih mudah untuk sampai", at("lapland"), S5 - 0.1, 1040)
 # --- P5 PENGALAMAN: each activity gets its own shot + floating tag
 seq([(S5, "hk2", 0.0, "lap", "left"), (at("husky"), "lap", 3.0, "lap", "right"),
      (at("reindeer"), "rd1", 1.0, "lap", "push"), (at("snowmobile"), "hk2", 4.5, "lap", "right"),
-     (at("glass"), "sn1", 3.0, "lap", "push"), (at("santa"), "santa", 1.2, "lap", "pull"),
+     (at("glass"), "sn1", 3.0, "lap", "push"), (at("santa"), "santa", 3.6, "lap", "pull"),
      (at("tarikan"), "rd3", 2.0, "lap", "push"), (at("rugi"), "fi1", 0.5, "indoor", "push"),
      (at("perasaan"), "au4", 6.0, "aurora", "push")], S6)
 flash(S5, 0.35)
@@ -338,8 +338,8 @@ sfx("impact", at("rugi"), 0.4); sfx("shimmer", at("perasaan"), 0.3)
 
 # --- OUTRO
 seq([(S6, "park", 2.0, "hel", "push"), (at("jawapan"), "au2", 8.0, "aurora", "pull"),
-     (at("cuma", 2), "rd2", 2.0, "lap", "push"), (at("rovaniemi", 3), "santa", 3.0, "lap", "push"),
-     (at("bolehlah"), "rd2", 9.0, "lap", "push"), (at("sebelum"), "cr1", 3.0, "lap", "push"),
+     (at("cuma", 2), "rd2", 2.0, "lap", "push"), (at("rovaniemi", 3), "rd4", 1.5, "lap", "push"),
+     (at("bolehlah"), "rd2", 9.0, "lap", "push"), (at("sebelum"), "term2", 3.0, "hel", "push"),
      (at("ramai", 3), "cr4", 5.0, "indoor", "push"), (at("sampai", 2), "cath", 1.5, "hel", "pull"),
      (S_END, "hel", 23.0, "hel", "pull")], END)
 flash(S6, 0.4); leak(S6 + 0.02, 1.5)

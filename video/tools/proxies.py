@@ -13,6 +13,7 @@ CLIPS = {
  "pl1": ("14uX0f", 0.6, "p"), "pl2": ("1dziID", 0.6, "p"), "pl3": ("1pXyHr", 0.6, "p"), "ap": ("1yqece", 0.6, "p"),
  "cath": ("1olqRo", 0.6, "p"), "sib": ("1UKs1I", 0.6, "p"), "street": ("1sgTA3", 0.6, "p"), "park": ("1wfJU4", 0.6, "p"),
  "sib2": ("1QMDTD", 0.6, "p"),
+ "term": ("1fTsrb", 0.6, "p"), "term2": ("1TuQ1K", 0.6, "p"),
 }
 def run(name):
     pre, sp, mode = CLIPS[name]
@@ -26,6 +27,7 @@ def run(name):
                     "-preset", "fast", "-crf", "20", "-g", "15", "-movflags", "+faststart", o], check=True)
     d = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", o]).decode().strip()
     return f"{name}\t{float(d):.2f}"
+ONLY = sys.argv[3:]
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(4) as ex:
-    for r in ex.map(run, CLIPS): print(r, flush=True)
+    for r in ex.map(run, ONLY or CLIPS): print(r, flush=True)
